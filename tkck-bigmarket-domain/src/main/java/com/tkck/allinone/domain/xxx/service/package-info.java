@@ -1,0 +1,1 @@
+package com.tkck.allinone.domain.xxx.service;

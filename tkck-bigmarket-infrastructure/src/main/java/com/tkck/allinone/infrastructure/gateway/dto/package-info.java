@@ -1,0 +1,1 @@
+package com.tkck.allinone.infrastructure.gateway.dto;
