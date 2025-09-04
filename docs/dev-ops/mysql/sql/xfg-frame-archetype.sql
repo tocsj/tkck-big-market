@@ -106,3 +106,57 @@ BEGIN;
 INSERT INTO `employee_salary_adjust` VALUES (1, '10000001', '109089990198888811', 1000.00, 800.00, 200.00, '2023-07-14 16:55:53', '2023-07-14 16:55:53');
 INSERT INTO `employee_salary_adjust` VALUES (2, '10000001', '100908977676001', 100.00, 20.00, 80.00, '2023-07-14 21:57:39', '2023-07-14 21:57:39');
 COMMIT;
+
+
+
+CREATE TABLE `strategy` (
+                            `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
+                            `strategy_id` int NOT NULL COMMENT '策略id',
+                            `strategy_desc` varchar(128) NOT NULL COMMENT '策略描述',
+                            `create_time` datetime NOT NULL DEFAULT (now()) COMMENT '创建时间',
+                            `update_time` datetime NOT NULL DEFAULT (now()) COMMENT '更新时间',
+                            `rule_models` varchar(256) DEFAULT NULL COMMENT '规则模型',
+                            PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=2 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `strategy_award` (
+                                  `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
+                                  `strategy_id` int NOT NULL COMMENT '策略id',
+                                  `award_id` int NOT NULL COMMENT '奖品id',
+                                  `award_title` varchar(128) NOT NULL COMMENT '奖品标题',
+                                  `award_subtitle` varchar(128) DEFAULT NULL COMMENT '奖品副标题',
+                                  `create_time` datetime NOT NULL DEFAULT (now()) COMMENT '创建时间',
+                                  `update_time` datetime NOT NULL DEFAULT (now()) COMMENT '更新时间',
+                                  `award_rate` double NOT NULL COMMENT '概率',
+                                  `sort` int NOT NULL COMMENT '排序',
+                                  `award_count` int NOT NULL COMMENT '奖品数量',
+                                  `award_count_surplus` int NOT NULL COMMENT '奖品剩余数量',
+                                  `rule_models` varchar(256) DEFAULT NULL,
+                                  PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+
+CREATE TABLE `strategy_rule` (
+                                 `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
+                                 `strategy_id` int NOT NULL COMMENT '策略id',
+                                 `award_id` int NOT NULL COMMENT '奖品id',
+                                 `rule_type` int NOT NULL DEFAULT '0' COMMENT '规则类型【1-策略规则、2-奖品规则】',
+                                 `rule_model` varchar(16) NOT NULL COMMENT '规则类型【rule_lock】',
+                                 `rule_value` varchar(128) NOT NULL COMMENT '规则比值',
+                                 `rule_desc` varchar(128) NOT NULL COMMENT '规则描述',
+                                 `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+                                 `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
+                                 PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=11 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+CREATE TABLE `award` (
+                         `id` int NOT NULL AUTO_INCREMENT COMMENT '主键',
+                         `award_id` int NOT NULL COMMENT '奖品id',
+                         `award_key` varchar(128) NOT NULL COMMENT '奖品名称',
+                         `award_config` varchar(128) NOT NULL COMMENT '奖品参数',
+                         `award_desc` varchar(128) NOT NULL COMMENT '奖品描述',
+                         `create_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+                         `update_time` datetime NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '更新时间',
+                         PRIMARY KEY (`id`)
+) ENGINE=InnoDB AUTO_INCREMENT=10 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci COMMENT='奖品'
+

@@ -10,7 +10,7 @@ services:
       TZ: Asia/Shanghai
       #      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes' # 可配置无密码，注意配置 SPRING_DATASOURCE_PASSWORD=
       MYSQL_ROOT_PASSWORD: 123456
-      MYSQL_USER: xfg
+      MYSQL_USER: tkck6688
       MYSQL_PASSWORD: 123456
     depends_on:
       - mysql-job-dbdata
@@ -20,7 +20,15 @@ services:
       - ./sql:/docker-entrypoint-initdb.d
     volumes_from:
       - mysql-job-dbdata
-
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin
+    container_name: myadmin
+    restart: always
+    environment:
+      PMA_HOST: mysql
+      PMA_PORT: 3306
+    ports:
+      - "8080:80"
   # 自动加载数据
   mysql-job-dbdata:
     image: alpine:3.18.2
