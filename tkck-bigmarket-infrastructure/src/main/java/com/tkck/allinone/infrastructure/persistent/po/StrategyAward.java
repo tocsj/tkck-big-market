@@ -11,13 +11,15 @@ public class StrategyAward {
     private Integer id;
     /*策略id*/
     private Integer strategyId;
-    /**/
+    /**/  /*奖品内部id*/
     private Integer awardId;
-    /*奖品id*/
-    private String awardTitle;
+
     /*奖品标题*/
-    private String awardSubtitle;
+    private String awardTitle;
+
     /*奖品副标题*/
+    private String awardSubtitle;
+
     private Date createTime;
     /*创建时间*/
     private Date updateTime;
@@ -28,6 +30,8 @@ public class StrategyAward {
     /*排序*/
     private Integer awardCount;
     /*奖品数量*/
+
+
     private Integer awardCountSurplus;
 
     private String ruleModels;

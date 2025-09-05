@@ -10,5 +10,5 @@ import java.util.List;
  */
 @Mapper
 public interface IStrategyAwardDao {
-    List<StrategyAward> queryStrategyAwardList();
+    List<StrategyAward> queryStrategyAwardList(Long strategyId);
 }
