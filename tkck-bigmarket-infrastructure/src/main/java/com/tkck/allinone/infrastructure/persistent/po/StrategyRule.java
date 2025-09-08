@@ -18,7 +18,7 @@ public class StrategyRule {
      /*规则类型【rule_lock】*/
      private String ruleModel;
      /*规则比值*/
-     private Integer ruleValue;
+     private String ruleValue;
      /*规则描述*/
      private String ruleDesc;
      /*创建时间*/

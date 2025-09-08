@@ -1,6 +1,8 @@
 package com.tkck.allinone.domain.strategy.repository;
 
 import com.tkck.allinone.domain.strategy.model.entity.StrategyAwardEntity;
+import com.tkck.allinone.domain.strategy.model.entity.StrategyEntity;
+import com.tkck.allinone.domain.strategy.model.entity.StrategyRuleEntity;
 
 import java.util.HashMap;
 import java.util.List;
@@ -11,10 +13,15 @@ import java.util.List;
 public interface IStrategyRepository {
     List<StrategyAwardEntity> queryStrategyAwardList(Long strategyId);
 
-    void storeStrategySearchTables(Long strategyId, Integer rateCount, HashMap<Integer, Integer> shuffleStrategyAwardSearchTables);
+    void storeStrategySearchTables(String key, Integer rateCount, HashMap<Integer, Integer> shuffleStrategyAwardSearchTables);
 
-    Integer getStrategyAwardAssemble(Long strategyId, Integer rateKey);
+    Integer getStrategyAwardAssemble(String strategyId, Integer rateKey);
 
     int getRateRange(Long strategyId);
 
+    int getRateRange(String key);
+
+    StrategyEntity queryStrategyEntityByStrategyId(Long strategyId);
+
+    StrategyRuleEntity queryStrategyRuleEntityByStrategyId(Long strategyId,String ruleWeight);
 }

@@ -21,6 +21,8 @@ public class Strategy {
     /**
      * 更新时间*/
     private Date updateTime;
-
+    /**
+     * 策略规则描述
+     */
     private String ruleModels;
 }
