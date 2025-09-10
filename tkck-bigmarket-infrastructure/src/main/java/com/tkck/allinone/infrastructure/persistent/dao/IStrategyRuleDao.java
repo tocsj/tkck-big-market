@@ -14,4 +14,6 @@ public interface IStrategyRuleDao {
     List<StrategyRule> queryStrategyRuleList();
 
     StrategyRule queryStrategyRuleByStrategyId(Long strategyId,String key);
+
+    String queryStrategyRuleValue(StrategyRule strategyRule);
 }

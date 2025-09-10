@@ -20,7 +20,7 @@ import java.util.Map;
 @NoArgsConstructor
 public class StrategyRuleEntity {
     /*策略id*/
-    private Integer strategyId;
+    private Long strategyId;
     /*奖品id*/
     private Integer awardId;
     /*规则类型【1-策略规则、2-奖品规则】*/

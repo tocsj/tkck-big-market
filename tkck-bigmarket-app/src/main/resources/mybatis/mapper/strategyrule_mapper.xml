@@ -28,5 +28,12 @@
         from strategy_rule
         where strategy_id = #{strategyId} and rule_model = #{key}
     </select>
+    <select id="queryStrategyRuleValue" resultType="java.lang.String"
+            parameterType="com.tkck.allinone.infrastructure.persistent.po.StrategyRule">
+        select rule_value
+        from big_market.strategy_rule
+        where strategy_id=#{strategyId} and  rule_model=#{ruleModel}
+        <if test="awardId !=null"> and award_id=#{awardId}</if>
+    </select>
 
 </mapper>
