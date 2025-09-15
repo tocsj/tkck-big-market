@@ -17,29 +17,32 @@ public class StrategyEntity {
      */
     private Integer strategyId;
     /**
-     * 策略描述*/
+     * 策略描述
+     */
     private String strategyDesc;
     /**
      * 策略规则描述
      */
     private String ruleModels;
 
-    public String[] ruleModels(){
-        if(StringUtils.isBlank(ruleModels)){
+    public String[] ruleModels() {
+        if (StringUtils.isBlank(ruleModels)) {
             return null;
         }
         return ruleModels.split(Constants.SPLIT);
     }
 
-    public String getRuleWeight(){
+    public String getRuleWeight() {
         String[] ruleModels = this.ruleModels();
-        for(String ruleModel : ruleModels){
-            if("rule_weight".equals(ruleModel)){
+        if (ruleModels == null) {
+            return null;
+        }
+        for (String ruleModel : ruleModels) {
+            if ("rule_weight".equals(ruleModel)) {
                 return ruleModel;
             }
         }
+
         return null;
     }
-
-
 }

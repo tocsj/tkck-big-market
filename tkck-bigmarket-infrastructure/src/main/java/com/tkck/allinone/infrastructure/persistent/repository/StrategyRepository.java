@@ -3,6 +3,7 @@ package com.tkck.allinone.infrastructure.persistent.repository;
 import com.tkck.allinone.domain.strategy.model.entity.StrategyAwardEntity;
 import com.tkck.allinone.domain.strategy.model.entity.StrategyEntity;
 import com.tkck.allinone.domain.strategy.model.entity.StrategyRuleEntity;
+import com.tkck.allinone.domain.strategy.model.vo.StrategyAwardRuleModelVO;
 import com.tkck.allinone.domain.strategy.repository.IStrategyRepository;
 import com.tkck.allinone.infrastructure.persistent.dao.IStrategyAwardDao;
 import com.tkck.allinone.infrastructure.persistent.dao.IStrategyDao;
@@ -129,6 +130,15 @@ public class StrategyRepository implements IStrategyRepository {
         strategyRule.setRuleModel(ruleModel);
         return strategyRuleDao.queryStrategyRuleValue(strategyRule);
 
+    }
+
+    @Override
+    public StrategyAwardRuleModelVO queryStrategyAwardRuleModelVO(Long strategyId, Integer awardId) {
+        StrategyAward strategyAward=new StrategyAward();
+        strategyAward.setStrategyId(strategyId);
+        strategyAward.setAwardId(awardId);
+        String  ruleModels=strategyAwardDao.queryStrategyAwardRuleModels(strategyAward);
+        return StrategyAwardRuleModelVO.builder().ruleModels(ruleModels).build();
     }
 
 

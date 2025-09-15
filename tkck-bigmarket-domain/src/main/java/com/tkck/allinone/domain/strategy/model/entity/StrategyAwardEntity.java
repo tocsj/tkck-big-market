@@ -13,7 +13,7 @@ import lombok.NoArgsConstructor;
 
 public class StrategyAwardEntity {
     /*策略id*/
-    private Integer strategyId;
+    private Long strategyId;
     /*奖品内部id*/
     private Integer awardId;
     /*概率*/

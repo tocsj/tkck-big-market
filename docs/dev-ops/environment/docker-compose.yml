@@ -27,7 +27,7 @@ services:
       ports:
         - 8081:8081
       environment:
-        - REDIS_HOST=local:redis:6379
+        - REDIS_HOST=local:redis:16379
         - HTTP_USER=admin
         - REDIS_PASSWORD=admin
 

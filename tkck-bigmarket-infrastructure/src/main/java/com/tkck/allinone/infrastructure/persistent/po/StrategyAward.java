@@ -10,7 +10,7 @@ public class StrategyAward {
     /*主键*/
     private Integer id;
     /*策略id*/
-    private Integer strategyId;
+    private Long strategyId;
     /**/  /*奖品内部id*/
     private Integer awardId;
 
