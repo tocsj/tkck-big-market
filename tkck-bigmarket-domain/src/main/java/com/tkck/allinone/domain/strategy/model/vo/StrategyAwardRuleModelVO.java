@@ -1,6 +1,6 @@
 package com.tkck.allinone.domain.strategy.model.vo;
 
-import com.tkck.allinone.domain.strategy.service.rule.factory.DefaultLogicFactory;
+import com.tkck.allinone.domain.strategy.service.rule.filter.factory.DefaultLogicFactory;
 import com.tkck.allinone.types.common.Constants;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
