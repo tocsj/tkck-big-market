@@ -3,7 +3,6 @@
 <mapper namespace="com.tkck.allinone.infrastructure.persistent.dao.IStrategyAwardDao">
 
     <resultMap id="dataMap" type="com.tkck.allinone.infrastructure.persistent.po.StrategyAward">
-        <id column="id" property="id"/>
 
         <result column="strategy_id" property="strategyId"/>
         <result column="award_id" property="awardId"/>
@@ -18,9 +17,14 @@
         <result column="create_time" property="createTime"/>
         <result column="update_time" property="updateTime"/>
     </resultMap>
+    <update id="updateStrategyAwardStock">
+            update strategy_award
+            set award_count_surplus=award_count_surplus-1
+            where strategy_id=#{strategyId} and award_id=#{awardId} and award_count_surplus>0
+    </update>
 
     <select id="queryStrategyAwardList" parameterType="java.lang.Long" resultMap="dataMap"  >
-       select id, strategy_id, award_id, award_title, award_subtitle, award_rate, sort, award_count, award_count_surplus, rule_models
+       select  strategy_id, award_id, award_title, award_subtitle, award_rate, sort, award_count, award_count_surplus, rule_models
        from strategy_award
        where strategy_id=#{strategyId}
     </select>

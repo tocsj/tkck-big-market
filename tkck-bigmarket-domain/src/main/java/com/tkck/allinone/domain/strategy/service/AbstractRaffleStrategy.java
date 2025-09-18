@@ -1,10 +1,8 @@
-package com.tkck.allinone.domain.strategy.service.rule;
+package com.tkck.allinone.domain.strategy.service;
 
 import com.tkck.allinone.domain.strategy.model.entity.RaffleAwardEntity;
 import com.tkck.allinone.domain.strategy.model.entity.RaffleFactorEntity;
-import com.tkck.allinone.domain.strategy.model.entity.RuleActionEntity;
 import com.tkck.allinone.domain.strategy.repository.IStrategyRepository;
-import com.tkck.allinone.domain.strategy.service.IRaffleStrategy;
 import com.tkck.allinone.domain.strategy.service.armory.IStrategyDispatch;
 import com.tkck.allinone.domain.strategy.service.rule.chain.factory.DefaultChainFactory;
 import com.tkck.allinone.domain.strategy.service.rule.tree.factory.DefaultTreeFactory;
@@ -17,7 +15,7 @@ import org.apache.commons.lang3.StringUtils;
  * 抽奖策略抽象类，定义抽奖的标准流程
  */
 @Slf4j
-public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
+public abstract class AbstractRaffleStrategy implements IRaffleStrategy ,IRaffleStock{
     // 策略仓储服务 -> domain层像一个大厨，仓储层提供米面粮油
     protected IStrategyRepository repository;
     // 策略调度服务 -> 只负责抽奖处理，通过新增接口的方式，隔离职责，不需要使用方关心或者调用抽奖的初始化

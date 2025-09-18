@@ -5,6 +5,7 @@ import com.tkck.allinone.domain.strategy.model.entity.StrategyEntity;
 import com.tkck.allinone.domain.strategy.model.entity.StrategyRuleEntity;
 import com.tkck.allinone.domain.strategy.model.vo.RuleTreeVO;
 import com.tkck.allinone.domain.strategy.model.vo.StrategyAwardRuleModelVO;
+import com.tkck.allinone.domain.strategy.model.vo.StrategyAwardStockKeyVO;
 
 import java.util.HashMap;
 import java.util.List;
@@ -34,4 +35,14 @@ public interface IStrategyRepository {
     StrategyAwardRuleModelVO queryStrategyAwardRuleModelVO(Long strategyId, Integer awardId);
 
     RuleTreeVO queryRuleTreeVOByTreeId(String treeLock);
+
+    void cacheStrategyAwardCount(String cacheKey, Integer awardCount);
+
+    Boolean subtractionAwardStock(String cacheKey);
+
+    void awardStockConsumeSendQueue(StrategyAwardStockKeyVO build);
+
+    StrategyAwardStockKeyVO takeQueueValue();
+
+    void updateStrategyAwardStock(Long strategyId, Integer awardId);
 }

@@ -7,8 +7,7 @@ import java.util.Date;
 
 @Data
 public class StrategyAward {
-    /*主键*/
-    private Integer id;
+
     /*策略id*/
     private Long strategyId;
     /**/  /*奖品内部id*/

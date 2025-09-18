@@ -6,5 +6,5 @@ import com.tkck.allinone.domain.strategy.service.rule.tree.factory.DefaultTreeFa
  * 规则书节点接口
  */
 public interface ILogicTreeNode {
-    DefaultTreeFactory.TreeActionEntity logic(String userId, Long strategyId, Integer awardId);
+    DefaultTreeFactory.TreeActionEntity logic(String userId, Long strategyId, Integer awardId,String ruleValue);
 }

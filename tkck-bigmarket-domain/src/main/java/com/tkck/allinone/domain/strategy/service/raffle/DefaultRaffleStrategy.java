@@ -2,9 +2,10 @@ package com.tkck.allinone.domain.strategy.service.raffle;
 
 import com.tkck.allinone.domain.strategy.model.vo.RuleTreeVO;
 import com.tkck.allinone.domain.strategy.model.vo.StrategyAwardRuleModelVO;
+import com.tkck.allinone.domain.strategy.model.vo.StrategyAwardStockKeyVO;
 import com.tkck.allinone.domain.strategy.repository.IStrategyRepository;
 import com.tkck.allinone.domain.strategy.service.armory.IStrategyDispatch;
-import com.tkck.allinone.domain.strategy.service.rule.AbstractRaffleStrategy;
+import com.tkck.allinone.domain.strategy.service.AbstractRaffleStrategy;
 import com.tkck.allinone.domain.strategy.service.rule.chain.ILogicChain;
 import com.tkck.allinone.domain.strategy.service.rule.chain.factory.DefaultChainFactory;
 import com.tkck.allinone.domain.strategy.service.rule.tree.factory.DefaultTreeFactory;
@@ -52,5 +53,13 @@ public class DefaultRaffleStrategy extends AbstractRaffleStrategy {
     }
 
 
+    @Override
+    public StrategyAwardStockKeyVO takeQueueValue() throws InterruptedException {
+        return repository.takeQueueValue();
+    }
 
+    @Override
+    public void updateStrategyAwardStock(Long strategyId, Integer awardId) {
+        repository.updateStrategyAwardStock(strategyId, awardId);
+    }
 }
