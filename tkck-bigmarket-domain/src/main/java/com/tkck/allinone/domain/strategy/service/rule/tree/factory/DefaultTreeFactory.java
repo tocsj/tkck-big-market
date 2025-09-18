@@ -4,13 +4,12 @@ package com.tkck.allinone.domain.strategy.service.rule.tree.factory;
 import com.tkck.allinone.domain.strategy.model.vo.RuleLogicCheckTypeVO;
 import com.tkck.allinone.domain.strategy.model.vo.RuleTreeVO;
 import com.tkck.allinone.domain.strategy.service.rule.tree.ILogicTreeNode;
-import com.tkck.allinone.domain.strategy.service.rule.tree.engine.IDecisionTreeEngine;
-import com.tkck.allinone.domain.strategy.service.rule.tree.engine.impl.DecisionTreeEngine;
+import com.tkck.allinone.domain.strategy.service.rule.tree.factory.engine.IDecisionTreeEngine;
+import com.tkck.allinone.domain.strategy.service.rule.tree.factory.engine.impl.DecisionTreeEngine;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -37,7 +36,7 @@ public class DefaultTreeFactory {
     @NoArgsConstructor
     public static class TreeActionEntity{
         private RuleLogicCheckTypeVO ruleLogicCheckTypeVO;
-        private StrategyAwardData  strategyAwardData;
+        private StrategyAwardVO strategyAwardVO;
     }
 
 
@@ -45,7 +44,7 @@ public class DefaultTreeFactory {
     @Builder
     @AllArgsConstructor
     @NoArgsConstructor
-    public static class StrategyAwardData{
+    public static class StrategyAwardVO{
         private Integer awardId;
         private String  awardRuleValue;
     }

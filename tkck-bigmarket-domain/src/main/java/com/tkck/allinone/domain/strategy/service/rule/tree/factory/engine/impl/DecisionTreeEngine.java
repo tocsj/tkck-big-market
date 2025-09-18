@@ -1,11 +1,11 @@
-package com.tkck.allinone.domain.strategy.service.rule.tree.engine.impl;
+package com.tkck.allinone.domain.strategy.service.rule.tree.factory.engine.impl;
 
 import com.tkck.allinone.domain.strategy.model.vo.RuleLogicCheckTypeVO;
 import com.tkck.allinone.domain.strategy.model.vo.RuleTreeNodeLineVO;
 import com.tkck.allinone.domain.strategy.model.vo.RuleTreeNodeVO;
 import com.tkck.allinone.domain.strategy.model.vo.RuleTreeVO;
 import com.tkck.allinone.domain.strategy.service.rule.tree.ILogicTreeNode;
-import com.tkck.allinone.domain.strategy.service.rule.tree.engine.IDecisionTreeEngine;
+import com.tkck.allinone.domain.strategy.service.rule.tree.factory.engine.IDecisionTreeEngine;
 import com.tkck.allinone.domain.strategy.service.rule.tree.factory.DefaultTreeFactory;
 import lombok.extern.slf4j.Slf4j;
 
@@ -28,9 +28,9 @@ public class DecisionTreeEngine implements IDecisionTreeEngine {
     }
 
     @Override
-    public DefaultTreeFactory.StrategyAwardData process(String userId, Long strategyId, Integer awardId) {
+    public DefaultTreeFactory.StrategyAwardVO process(String userId, Long strategyId, Integer awardId) {
 
-        DefaultTreeFactory.StrategyAwardData strategyAwardData =null;
+        DefaultTreeFactory.StrategyAwardVO strategyAwardVO =null;
         //获得基础数据
         String nextNode = ruleTreeVO.getTreeRootRuleNode();
         Map<String, RuleTreeNodeVO> treeNodeMap = ruleTreeVO.getTreeNodeMap();
@@ -41,7 +41,7 @@ public class DecisionTreeEngine implements IDecisionTreeEngine {
 
             DefaultTreeFactory.TreeActionEntity logicEntity = logicTreeNode.logic(userId, strategyId, awardId);
             RuleLogicCheckTypeVO ruleLogicCheckTypeVO = logicEntity.getRuleLogicCheckTypeVO();
-            strategyAwardData=logicEntity.getStrategyAwardData();
+            strategyAwardVO=logicEntity.getStrategyAwardVO();
 
             log.info("决策树引擎【{}】treeId:{} node:{} code:{}", ruleTreeVO.getTreeName(), ruleTreeVO.getTreeId(), nextNode, ruleLogicCheckTypeVO.getCode());
             nextNode = nextNode(ruleLogicCheckTypeVO.getCode(), ruleTreeNode.getTreeNodeLineVOList());
@@ -49,7 +49,7 @@ public class DecisionTreeEngine implements IDecisionTreeEngine {
         }
 
 
-        return strategyAwardData;
+        return strategyAwardVO;
     }
     private String nextNode(String matter, List<RuleTreeNodeLineVO> ruleTreeNodeLineVOList){
         if(ruleTreeNodeLineVOList== null|| ruleTreeNodeLineVOList.isEmpty())return null;

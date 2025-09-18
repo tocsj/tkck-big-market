@@ -17,5 +17,5 @@ public class RaffleFactorEntity {
 
     private String UserId;
     private Long strategyId;
-    private Integer awardId;
+
 }

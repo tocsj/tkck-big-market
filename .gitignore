@@ -11,6 +11,7 @@ target/
 *.iws
 *.iml
 *.ipr
+.tkck-bigmarket-app/data/log/**
 
 ### Eclipse ###
 .apt_generated

@@ -3,6 +3,7 @@ package com.tkck.allinone.domain.strategy.repository;
 import com.tkck.allinone.domain.strategy.model.entity.StrategyAwardEntity;
 import com.tkck.allinone.domain.strategy.model.entity.StrategyEntity;
 import com.tkck.allinone.domain.strategy.model.entity.StrategyRuleEntity;
+import com.tkck.allinone.domain.strategy.model.vo.RuleTreeVO;
 import com.tkck.allinone.domain.strategy.model.vo.StrategyAwardRuleModelVO;
 
 import java.util.HashMap;
@@ -31,4 +32,6 @@ public interface IStrategyRepository {
     String queryStrategyRuleValue(Long strategyId, String ruleModel);
 
     StrategyAwardRuleModelVO queryStrategyAwardRuleModelVO(Long strategyId, Integer awardId);
+
+    RuleTreeVO queryRuleTreeVOByTreeId(String treeLock);
 }
