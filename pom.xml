@@ -13,6 +13,7 @@
         <module>tkck-bigmarket-trigger</module>
         <module>tkck-bigmarket-infrastructure</module>
         <module>tkck-bigmarket-types</module>
+        <module>tkck-bigmarket-api</module>
     </modules>
 
     <repositories>

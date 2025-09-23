@@ -81,7 +81,7 @@ public class StrategyArmoryDispatch implements IStrategyArmory, IStrategyDispatc
         for (StrategyAwardEntity s : strategyAwardEntityList) {
             Integer id = s.getAwardId();
             Double awardRate = s.getAwardRate();
-            Integer awardCount = (int) (awardRate * rateCount);
+            Integer awardCount = (int) (awardRate/totalAwardRate.get() * rateCount);
             for (int i = 0; i < awardCount; i++){
                 strategyAwardSearchTables.add(id);
             }
