@@ -3,6 +3,7 @@ package com.tkck.allinone.infrastructure.persistent.dao;
 import com.tkck.allinone.domain.strategy.model.entity.StrategyRuleEntity;
 import com.tkck.allinone.infrastructure.persistent.po.StrategyRule;
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
@@ -13,7 +14,7 @@ import java.util.List;
 public interface IStrategyRuleDao {
     List<StrategyRule> queryStrategyRuleList();
 
-    StrategyRule queryStrategyRuleByStrategyId(Long strategyId,String key);
+    StrategyRule queryStrategyRuleByStrategyId(@Param("strategyId") Long strategyId, @Param("key") String key);
 
     String queryStrategyRuleValue(StrategyRule strategyRule);
 }

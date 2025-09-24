@@ -122,7 +122,7 @@ public class StrategyRepository implements IStrategyRepository {
     }
 
     @Override
-    public StrategyRuleEntity queryStrategyRuleEntityByStrategyId(Long strategyId,String key) {
+    public StrategyRuleEntity   queryStrategyRuleEntityByStrategyId(Long strategyId,String key) {
         //1.如果缓存中存在，则返回缓存中的数据
         String cacheKey = Constants.RedisKey.STRATEGY_Rule_KEY + strategyId;
         StrategyRuleEntity strategyRuleEntity = redisService.getValue(cacheKey);

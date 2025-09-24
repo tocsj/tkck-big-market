@@ -33,7 +33,6 @@ public class RaffleController implements IRaffleService {
     private IRaffleAward raffleAward;
     @Resource
     private IStrategyArmory strategyArmory;
-
     /**
      * 策略装配，将策略信息装配到缓存中
      * <a href="http://localhost:8091/api/v1/raffle/strategy_armory">/api/v1/raffle/strategy_armory</a>

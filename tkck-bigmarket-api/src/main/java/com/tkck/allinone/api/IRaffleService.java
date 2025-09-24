@@ -6,6 +6,7 @@ import com.tkck.allinone.api.DTO.RaffleRequestDTO;
 import com.tkck.allinone.api.DTO.RaffleResponseDTO;
 import com.tkck.allinone.types.model.Response;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -22,6 +23,7 @@ public interface IRaffleService {
      * @return 装配结果
      */
     Response<Boolean> strategyArmory(Long strategyId);
+
 
     /**
      * 查询抽奖奖品列表配置

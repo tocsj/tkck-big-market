@@ -2,7 +2,7 @@
 FROM openjdk:8-jre-slim
 
 # 作者
-MAINTAINER xiaofuge
+MAINTAINER tkck6688
 
 # 配置
 ENV PARAMS=""
@@ -12,6 +12,6 @@ ENV TZ=PRC
 RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
 
 # 添加应用
-ADD target/tkck-bigmarket-app-app.jar /tkck-bigmarket-app-app.jar
+ADD target/tkck-bigmarket-app.jar /tkck-bigmarket-app.jar
 
-ENTRYPOINT ["sh","-c","java -jar $JAVA_OPTS /tkck-bigmarket-app-app.jar $PARAMS"]
+ENTRYPOINT ["sh","-c","java -jar $JAVA_OPTS /tkck-bigmarket-app.jar $PARAMS"]
