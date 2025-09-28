@@ -2,4 +2,4 @@ spring:
   config:
     name: tkck-bigmarket-app
   profiles:
-    active: prod
+    active: dev
