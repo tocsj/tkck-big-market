@@ -1,4 +1,4 @@
-package com.tkck.allinone.test.domain;
+package com.tkck.allinone.test.domain.strategy;
 
 import com.tkck.allinone.domain.strategy.service.armory.IStrategyArmory;
 import com.tkck.allinone.domain.strategy.service.rule.chain.ILogicChain;

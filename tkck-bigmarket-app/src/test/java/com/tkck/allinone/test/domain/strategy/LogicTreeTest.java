@@ -1,4 +1,4 @@
-package com.tkck.allinone.test.domain;
+package com.tkck.allinone.test.domain.strategy;
 
 import com.alibaba.fastjson.JSON;
 import com.tkck.allinone.domain.strategy.model.vo.*;

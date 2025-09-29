@@ -1,8 +1,7 @@
-package com.tkck.allinone.test.domain;
+package com.tkck.allinone.test.domain.strategy;
 
 import com.tkck.allinone.domain.strategy.service.armory.IStrategyArmory;
 import com.tkck.allinone.domain.strategy.service.armory.IStrategyDispatch;
-import com.tkck.allinone.domain.strategy.service.armory.StrategyArmoryDispatch;
 import com.tkck.allinone.infrastructure.persistent.redis.IRedisService;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.Before;
