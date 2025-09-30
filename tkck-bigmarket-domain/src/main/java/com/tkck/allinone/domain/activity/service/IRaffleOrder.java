@@ -3,6 +3,7 @@ package com.tkck.allinone.domain.activity.service;
 
 import com.tkck.allinone.domain.activity.model.entity.ActivityOrderEntity;
 import com.tkck.allinone.domain.activity.model.entity.ActivityShopCartEntity;
+import com.tkck.allinone.domain.activity.model.entity.SkuRechargeEntity;
 
 /**
  *
@@ -18,5 +19,9 @@ public interface IRaffleOrder {
      * @return 活动参与记录实体
      */
     ActivityOrderEntity createRaffleActivityOrder(ActivityShopCartEntity activityShopCartEntity);
+
+
+    String createSkuRechargeOrder(SkuRechargeEntity skuRechargeEntity);
+
 
 }

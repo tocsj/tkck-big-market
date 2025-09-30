@@ -63,6 +63,15 @@ public class RaffleActivityOrder {
     private Integer monthCount;
 
     /**
+     * 业务仿重ID - 外部透传的，确保幂等
+     */
+    private String outBusinessNo;
+
+    /**
+     * 抽奖商品SKU
+     */
+    private Long sku;
+    /**
      * 订单状态
      */
     private String state;

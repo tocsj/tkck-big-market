@@ -1,6 +1,7 @@
 package com.tkck.allinone.domain.activity.repository;
 
 
+import com.tkck.allinone.domain.activity.model.aggregate.CreateOrderAggregate;
 import com.tkck.allinone.domain.activity.model.entity.ActivityCountEntity;
 import com.tkck.allinone.domain.activity.model.entity.ActivityEntity;
 import com.tkck.allinone.domain.activity.model.entity.ActivitySkuEntity;
@@ -18,4 +19,5 @@ public interface IActivityRepository {
 
     ActivityCountEntity queryRaffleActivityCountByActivityCountId(Long activityCountId);
 
+    void doSaveOrder(CreateOrderAggregate createOrderAggregate);
 }
