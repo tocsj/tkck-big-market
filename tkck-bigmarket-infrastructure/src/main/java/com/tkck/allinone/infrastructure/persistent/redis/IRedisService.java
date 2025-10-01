@@ -2,6 +2,8 @@ package com.tkck.allinone.infrastructure.persistent.redis;
 
 import org.redisson.api.*;
 
+import java.util.concurrent.TimeUnit;
+
 /**
  * Redis 服务
  * @author Fuzhengwei bugstack.cn @小傅哥
@@ -233,4 +235,6 @@ public interface IRedisService {
     void setAtomicLong(String key, Integer value);
 
     Boolean setNx(String lockKey);
+
+    Boolean setNx(String lockKey, long expire, TimeUnit timeUnit);
 }

@@ -26,19 +26,6 @@ public abstract class AbstractRaffleActivity extends  RaffleActivitySupport impl
     }
 
 
-    @Override
-    public ActivityOrderEntity createRaffleActivityOrder(ActivityShopCartEntity activityShopCartEntity) {
-        // 1. 通过sku查询活动信息
-        ActivitySkuEntity activitySkuEntity = activityRepository.queryActivitySku(activityShopCartEntity.getSku());
-        // 2. 查询活动信息
-        ActivityEntity activityEntity = activityRepository.queryRaffleActivityByActivityId(activitySkuEntity.getActivityId());
-        // 3. 查询次数信息（用户在活动上可参与的次数）
-        ActivityCountEntity activityCountEntity = activityRepository.queryRaffleActivityCountByActivityCountId(activitySkuEntity.getActivityCountId());
-
-        log.info("查询结果：{} {} {}", JSON.toJSONString(activitySkuEntity), JSON.toJSONString(activityEntity), JSON.toJSONString(activityCountEntity));
-
-        return ActivityOrderEntity.builder().build();
-    }
 
     public String createSkuRechargeOrder(SkuRechargeEntity skuRechargeEntity){
         //参数校验
@@ -62,7 +49,7 @@ public abstract class AbstractRaffleActivity extends  RaffleActivitySupport impl
 
         // 3. 活动动作规则校验 todo 后续处理规则过滤流程，暂时也不处理责任链结果
         IActionChain actionChain = defaultActivityChainFactory.openActionChain();
-        boolean success = actionChain.action(activitySkuEntity, activityEntity, activityCountEntity);
+        actionChain.action(activitySkuEntity, activityEntity, activityCountEntity);
 
         // 4. 构建订单聚合对象
         CreateOrderAggregate createOrderAggregate = buildOrderAggregate(skuRechargeEntity, activitySkuEntity, activityEntity, activityCountEntity);
