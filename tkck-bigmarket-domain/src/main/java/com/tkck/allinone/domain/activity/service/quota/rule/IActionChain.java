@@ -1,4 +1,4 @@
-package com.tkck.allinone.domain.activity.service.rule;
+package com.tkck.allinone.domain.activity.service.quota.rule;
 
 
 import com.tkck.allinone.domain.activity.model.entity.ActivityCountEntity;

@@ -1,7 +1,7 @@
-package com.tkck.allinone.domain.activity.service.rule.factory;
+package com.tkck.allinone.domain.activity.service.quota.rule.factory;
 
 
-import com.tkck.allinone.domain.activity.service.rule.IActionChain;
+import com.tkck.allinone.domain.activity.service.quota.rule.IActionChain;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.stereotype.Service;

@@ -1,8 +1,4 @@
-package com.tkck.allinone.domain.activity.service.rule;
-
-import com.tkck.allinone.domain.activity.model.entity.ActivityCountEntity;
-import com.tkck.allinone.domain.activity.model.entity.ActivityEntity;
-import com.tkck.allinone.domain.activity.model.entity.ActivitySkuEntity;
+package com.tkck.allinone.domain.activity.service.quota.rule;
 
 public abstract class AbstractActionChain implements IActionChain {
 

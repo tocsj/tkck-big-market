@@ -1,4 +1,4 @@
-package com.tkck.allinone.domain.activity.service.rule;
+package com.tkck.allinone.domain.activity.service.quota.rule;
 
 /**
  * @author Fuzhengwei bugstack.cn @小傅哥

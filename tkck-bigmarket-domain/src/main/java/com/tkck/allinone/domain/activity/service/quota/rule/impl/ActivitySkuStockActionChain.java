@@ -1,4 +1,4 @@
-package com.tkck.allinone.domain.activity.service.rule.impl;
+package com.tkck.allinone.domain.activity.service.quota.rule.impl;
 
 import com.tkck.allinone.domain.activity.model.entity.ActivityCountEntity;
 import com.tkck.allinone.domain.activity.model.entity.ActivityEntity;
@@ -6,14 +6,13 @@ import com.tkck.allinone.domain.activity.model.entity.ActivitySkuEntity;
 import com.tkck.allinone.domain.activity.model.valobj.ActivitySkuStockKeyVO;
 import com.tkck.allinone.domain.activity.repository.IActivityRepository;
 import com.tkck.allinone.domain.activity.service.armory.IActivityDispatch;
-import com.tkck.allinone.domain.activity.service.rule.AbstractActionChain;
+import com.tkck.allinone.domain.activity.service.quota.rule.AbstractActionChain;
 import com.tkck.allinone.types.enums.ResponseCode;
 import com.tkck.allinone.types.exception.AppException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import javax.xml.ws.handler.LogicalHandler;
 
 @Slf4j
 @Component("activity_sku_stock_action")

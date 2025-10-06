@@ -1,12 +1,11 @@
-package com.tkck.allinone.domain.activity.service.rule.impl;
+package com.tkck.allinone.domain.activity.service.quota.rule.impl;
 
 import com.alibaba.fastjson2.JSON;
 import com.tkck.allinone.domain.activity.model.entity.ActivityCountEntity;
 import com.tkck.allinone.domain.activity.model.entity.ActivityEntity;
 import com.tkck.allinone.domain.activity.model.entity.ActivitySkuEntity;
 import com.tkck.allinone.domain.activity.model.valobj.ActivityStateVO;
-import com.tkck.allinone.domain.activity.service.rule.AbstractActionChain;
-import com.tkck.allinone.domain.activity.service.rule.IActionChain;
+import com.tkck.allinone.domain.activity.service.quota.rule.AbstractActionChain;
 import com.tkck.allinone.types.enums.ResponseCode;
 import com.tkck.allinone.types.exception.AppException;
 import lombok.extern.slf4j.Slf4j;
