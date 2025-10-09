@@ -65,6 +65,7 @@ public abstract class AbstractRaffleStrategy implements IRaffleStrategy {
                 .awardId(awardId)
                 .awardConfig(awardConfig)
                 .sort(strategyAward.getSort())
+                .AwardTitle(strategyAward.getAwardTitle())
                 .build();
     }
 

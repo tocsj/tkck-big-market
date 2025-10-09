@@ -107,4 +107,11 @@ public class RaffleActivityPartakeService extends AbstractRaffleActivityPartakeS
         return userRaffleOrder;
     }
 
+    @Override
+    public UserRaffleOrderEntity createOrder(String userId, Long activityId) {
+        return createOrder(PartakeRaffleActivityEntity.builder()
+                .userId(userId)
+                .activityId(activityId)
+                .build());
+    }
 }

@@ -2,11 +2,10 @@ package com.tkck.allinone.api;
 
 import com.tkck.allinone.api.DTO.RaffleAwardListRequestDTO;
 import com.tkck.allinone.api.DTO.RaffleAwardListResponseDTO;
-import com.tkck.allinone.api.DTO.RaffleRequestDTO;
-import com.tkck.allinone.api.DTO.RaffleResponseDTO;
+import com.tkck.allinone.api.DTO.RaffleStrategyRequestDTO;
+import com.tkck.allinone.api.DTO.RaffleStrategyResponseDTO;
 import com.tkck.allinone.types.model.Response;
 
-import java.math.BigDecimal;
 import java.util.List;
 
 /**
@@ -14,7 +13,7 @@ import java.util.List;
  * @description 抽奖服务接口
  * @create
  */
-public interface IRaffleService {
+public interface IRaffleStrategyService {
 
     /**
      * 策略装配接口
@@ -39,6 +38,6 @@ public interface IRaffleService {
      * @param requestDTO 请求参数
      * @return 抽奖结果
      */
-    Response<RaffleResponseDTO> randomRaffle(RaffleRequestDTO requestDTO);
+    Response<RaffleStrategyResponseDTO> randomRaffle(RaffleStrategyRequestDTO requestDTO);
 
 }

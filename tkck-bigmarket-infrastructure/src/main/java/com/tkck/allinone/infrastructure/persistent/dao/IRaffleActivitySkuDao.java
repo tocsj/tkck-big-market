@@ -4,6 +4,8 @@ package com.tkck.allinone.infrastructure.persistent.dao;
 import com.tkck.allinone.infrastructure.persistent.po.RaffleActivitySku;
 import org.apache.ibatis.annotations.Mapper;
 
+import java.util.List;
+
 /**
  * @author Fuzhengwei bugstack.cn @小傅哥
  * @description 商品sku dao
@@ -18,4 +20,5 @@ public interface IRaffleActivitySkuDao {
 
     void clearActivitySkuStock(Long sku);
 
+    List<RaffleActivitySku> queryActivitySkuListByActivityId(Long activityId);
 }

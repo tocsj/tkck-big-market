@@ -7,6 +7,7 @@ import com.tkck.allinone.domain.activity.model.entity.*;
 import com.tkck.allinone.domain.activity.model.valobj.ActivitySkuStockKeyVO;
 
 import java.util.Date;
+import java.util.List;
 
 /**
  * @author Fuzhengwei bugstack.cn @小傅哥
@@ -46,4 +47,6 @@ public interface IActivityRepository {
     void saveCreatePartakeOrderAggregate(CreatePartakeOrderAggregate createPartakeOrderAggregate);
 
     UserRaffleOrderEntity queryNoUsedRaffleOrder(PartakeRaffleActivityEntity partakeRaffleActivityEntity);
+
+    List<ActivitySkuEntity> queryActivitySkuListByActivityId(Long activityId);
 }
