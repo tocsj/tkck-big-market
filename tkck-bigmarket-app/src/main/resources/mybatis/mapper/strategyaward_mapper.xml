@@ -23,7 +23,8 @@
     </update>
 
     <select id="queryStrategyAwardList" parameterType="java.lang.Long" resultMap="dataMap"  >
-       select  strategy_id, award_id, award_title, award_subtitle, award_rate, sort, award_count, award_count_surplus, rule_models
+       select  strategy_id, award_id, award_title, award_subtitle, award_rate,
+               sort, award_count, award_count_surplus, rule_models
        from strategy_award
        where strategy_id=#{strategyId}
     </select>

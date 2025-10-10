@@ -7,8 +7,10 @@ import com.tkck.allinone.domain.strategy.model.vo.RuleTreeVO;
 import com.tkck.allinone.domain.strategy.model.vo.StrategyAwardRuleModelVO;
 import com.tkck.allinone.domain.strategy.model.vo.StrategyAwardStockKeyVO;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 /**
  * 策略仓储接口
@@ -40,6 +42,8 @@ public interface IStrategyRepository {
 
     Boolean subtractionAwardStock(String cacheKey);
 
+    Boolean subtractionAwardStock(String cacheKey, Date endTime);
+
     void awardStockConsumeSendQueue(StrategyAwardStockKeyVO build);
 
     StrategyAwardStockKeyVO takeQueueValue();
@@ -51,4 +55,6 @@ public interface IStrategyRepository {
     Long queryStrategyIdByActivityId(Long activityId);
 
     Long queryStrategyAwardCount(String userId, Long strategyId);
+
+    Map<String, Integer> queryAwardRuleLockCount(String[] treeIds);
 }

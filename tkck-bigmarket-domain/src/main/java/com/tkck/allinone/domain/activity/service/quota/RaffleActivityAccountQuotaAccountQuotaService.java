@@ -83,4 +83,9 @@ public class RaffleActivityAccountQuotaAccountQuotaService extends AbstractRaffl
     }
 
 
+    @Override
+    public Integer queryRaffleActivityAccountDayPartakeCount(Long activityId, String userId) {
+        return activityRepository.queryRaffleActivityAccountDayPartakeCount(activityId, userId);
+
+    }
 }

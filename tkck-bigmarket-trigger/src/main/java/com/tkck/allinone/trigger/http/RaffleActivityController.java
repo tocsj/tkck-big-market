@@ -114,6 +114,7 @@ public class RaffleActivityController implements IRaffleActivityService {
             RaffleAwardEntity raffleAwardEntity = raffleStrategy.performRaffle(RaffleFactorEntity.builder()
                     .UserId(orderEntity.getUserId())
                     .strategyId(orderEntity.getStrategyId())
+                    .endTime(orderEntity.getEndDateTime())
                     .build());
             // 4.写入中奖记录
             UserAwardRecordEntity userAwardRecord = UserAwardRecordEntity.builder()

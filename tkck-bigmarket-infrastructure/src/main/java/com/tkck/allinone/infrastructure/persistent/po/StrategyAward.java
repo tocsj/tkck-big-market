@@ -30,7 +30,6 @@ public class StrategyAward {
     private Integer awardCount;
     /*奖品数量*/
 
-
     private Integer awardCountSurplus;
 
     private String ruleModels;

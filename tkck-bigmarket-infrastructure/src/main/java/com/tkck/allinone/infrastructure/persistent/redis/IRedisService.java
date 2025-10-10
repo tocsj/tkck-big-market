@@ -2,6 +2,7 @@ package com.tkck.allinone.infrastructure.persistent.redis;
 
 import org.redisson.api.*;
 
+import java.util.Date;
 import java.util.concurrent.TimeUnit;
 
 /**
@@ -235,6 +236,7 @@ public interface IRedisService {
     void setAtomicLong(String key, Integer value);
 
     Boolean setNx(String lockKey);
+
 
     Boolean setNx(String lockKey, long expire, TimeUnit timeUnit);
 }

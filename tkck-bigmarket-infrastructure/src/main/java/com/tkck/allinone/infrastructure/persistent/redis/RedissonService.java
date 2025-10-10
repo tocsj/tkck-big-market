@@ -162,6 +162,7 @@ public class RedissonService implements IRedisService {
         return redissonClient.getBucket(lockKey).trySet("lock");
     }
 
+
     @Override
     public Boolean setNx(String lockKey, long expire, TimeUnit timeUnit) {
         return redissonClient.getBucket(lockKey).trySet("lock", expire, timeUnit);

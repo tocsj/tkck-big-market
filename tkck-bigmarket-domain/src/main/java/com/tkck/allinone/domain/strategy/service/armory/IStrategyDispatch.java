@@ -2,6 +2,7 @@ package com.tkck.allinone.domain.strategy.service.armory;
 
 import com.tkck.allinone.domain.strategy.model.entity.StrategyAwardEntity;
 
+import java.util.Date;
 import java.util.List;
 
 public interface IStrategyDispatch {
@@ -16,7 +17,7 @@ public interface IStrategyDispatch {
 
     Integer getRandomAwardId(Long strategyId,String ruleWeightValue);
 
-    Boolean subtractionAwardStock(Long strategyId, Integer awardId);
+    Boolean subtractionAwardStock(Long strategyId, Integer awardId ,Date endDateTime);
 
 
 
