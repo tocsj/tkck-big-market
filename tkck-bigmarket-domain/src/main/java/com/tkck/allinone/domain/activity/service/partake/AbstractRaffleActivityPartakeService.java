@@ -5,13 +5,11 @@ import com.tkck.allinone.domain.activity.model.entity.ActivityEntity;
 import com.tkck.allinone.domain.activity.model.entity.PartakeRaffleActivityEntity;
 import com.tkck.allinone.domain.activity.model.entity.UserRaffleOrderEntity;
 import com.tkck.allinone.domain.activity.model.valobj.ActivityStateVO;
-import com.tkck.allinone.domain.activity.model.valobj.UserRaffleOrderStateVO;
 import com.tkck.allinone.domain.activity.repository.IActivityRepository;
 import com.tkck.allinone.domain.activity.service.IRaffleActivityPartakeService;
 import com.tkck.allinone.types.enums.ResponseCode;
 import com.tkck.allinone.types.exception.AppException;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.stereotype.Service;
 
 import java.util.Date;
 
