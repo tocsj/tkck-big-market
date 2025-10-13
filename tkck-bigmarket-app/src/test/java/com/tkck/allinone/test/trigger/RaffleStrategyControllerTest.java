@@ -4,6 +4,8 @@ package com.tkck.allinone.test.trigger;
 import com.alibaba.fastjson.JSON;
 import com.tkck.allinone.api.DTO.RaffleAwardListRequestDTO;
 import com.tkck.allinone.api.DTO.RaffleAwardListResponseDTO;
+import com.tkck.allinone.api.DTO.RaffleStrategyRuleWeightRequestDTO;
+import com.tkck.allinone.api.DTO.RaffleStrategyRuleWeightResponseDTO;
 import com.tkck.allinone.api.IRaffleStrategyService;
 import com.tkck.allinone.types.model.Response;
 import lombok.extern.slf4j.Slf4j;
@@ -35,6 +37,17 @@ public class RaffleStrategyControllerTest {
         request.setActivityId(100301L);
         Response<List<RaffleAwardListResponseDTO>> response = raffleStrategyService.queryRaffleAwardList(request);
 
+        log.info("请求参数：{}", JSON.toJSONString(request));
+        log.info("测试结果：{}", JSON.toJSONString(response));
+    }
+
+    @Test
+    public void test_queryRaffleStrategyRuleWeight() {
+        RaffleStrategyRuleWeightRequestDTO request = new RaffleStrategyRuleWeightRequestDTO();
+        request.setUserId("xiaofuge");
+        request.setActivityId(100301L);
+
+        Response<List<RaffleStrategyRuleWeightResponseDTO>> response = raffleStrategyService.queryRaffleStrategyRuleWeight(request);
         log.info("请求参数：{}", JSON.toJSONString(request));
         log.info("测试结果：{}", JSON.toJSONString(response));
     }

@@ -480,5 +480,70 @@ public class ActivityRepository implements IActivityRepository {
         // 当日未参与抽奖则为0次
         return null == dayPartakeCount ? 0 : dayPartakeCount;    }
 
+    @Override
+    public ActivityAccountEntity queryActivityAccountEntity(Long activityId, String userId) {
+        //配置
+        RaffleActivityAccount raffleActivityAccountReq = new RaffleActivityAccount();
+        raffleActivityAccountReq.setActivityId(activityId);
+        raffleActivityAccountReq.setUserId(userId);
+        RaffleActivityAccount raffleActivityAccountRes = raffleActivityAccountDao.queryActivityAccountByUserId(raffleActivityAccountReq);
+        if(null==raffleActivityAccountRes) return ActivityAccountEntity.builder()
+                .userId(userId)
+                .activityId(activityId)
+                .totalCount(0)
+                .totalCountSurplus(0)
+                .dayCount(0)
+                .dayCountSurplus(0)
+                .monthCount(0)
+                .monthCountSurplus(0)
+                .build();
+
+        RaffleActivityAccountMonth raffleActivityAccountMonthReq = new RaffleActivityAccountMonth();
+        raffleActivityAccountMonthReq.setActivityId(activityId);
+        raffleActivityAccountMonthReq.setUserId(userId);
+        raffleActivityAccountMonthReq.setMonth(raffleActivityAccountMonthReq.currentMonth());
+        RaffleActivityAccountMonth raffleActivityAccountMonthRes = raffleActivityAccountMonthDao.queryActivityAccountMonthByUserId(raffleActivityAccountMonthReq);
+
+        RaffleActivityAccountDay raffleActivityAccountDayReq = new RaffleActivityAccountDay();
+        raffleActivityAccountDayReq.setActivityId(activityId);
+        raffleActivityAccountDayReq.setUserId(userId);
+        raffleActivityAccountDayReq.setDay(raffleActivityAccountDayReq.currentDay());
+        RaffleActivityAccountDay raffleActivityAccountDayRes = raffleActivityAccountDayDao.queryActivityAccountDayByUserId(raffleActivityAccountDayReq);
+
+        ActivityAccountEntity activityAccountEntity = new ActivityAccountEntity();
+        activityAccountEntity.setUserId(userId);
+        activityAccountEntity.setActivityId(activityId);
+        activityAccountEntity.setTotalCount(raffleActivityAccountRes.getTotalCount());
+        activityAccountEntity.setTotalCountSurplus(raffleActivityAccountRes.getTotalCountSurplus());
+
+        // 如果没有创建日账户，则从总账户中获取日总额度填充。「当新创建日账户时，会获得总账户额度」
+        if (null == raffleActivityAccountDayRes) {
+            activityAccountEntity.setDayCount(raffleActivityAccountRes.getDayCount());
+            activityAccountEntity.setDayCountSurplus(raffleActivityAccountRes.getDayCount());
+        } else {
+            activityAccountEntity.setDayCount(raffleActivityAccountDayRes.getDayCount());
+            activityAccountEntity.setDayCountSurplus(raffleActivityAccountDayRes.getDayCountSurplus());
+        }
+
+        // 如果没有创建月账户，则从总账户中获取月总额度填充。「当新创建日账户时，会获得总账户额度」
+        if (null == raffleActivityAccountMonthRes) {
+            activityAccountEntity.setMonthCount(raffleActivityAccountRes.getMonthCount());
+            activityAccountEntity.setMonthCountSurplus(raffleActivityAccountRes.getMonthCount());
+        } else {
+            activityAccountEntity.setMonthCount(raffleActivityAccountMonthRes.getMonthCount());
+            activityAccountEntity.setMonthCountSurplus(raffleActivityAccountMonthRes.getMonthCountSurplus());
+        }
+        return activityAccountEntity;
+    }
+
+    @Override
+    public Integer queryRaffleActivityAccountPartakeCount(Long activityId, String userId) {
+        RaffleActivityAccount raffleActivityAccount = new RaffleActivityAccount();
+        raffleActivityAccount.setActivityId(activityId);
+        raffleActivityAccount.setUserId(userId);
+        RaffleActivityAccount result = raffleActivityAccountDao.queryActivityAccountByUserId(raffleActivityAccount);
+        return result.getTotalCount()-result.getTotalCountSurplus();
+    }
+
 
 }

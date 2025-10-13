@@ -1,6 +1,7 @@
 package com.tkck.allinone.domain.activity.service;
 
 
+import com.tkck.allinone.domain.activity.model.entity.ActivityAccountEntity;
 import com.tkck.allinone.domain.activity.model.entity.SkuRechargeEntity;
 
 /**
@@ -16,4 +17,15 @@ public interface IRaffleActivityAccountQuotaService {
 
 
     Integer queryRaffleActivityAccountDayPartakeCount(Long activityId, String userId);
+
+    /**
+     * 查询活动账户额度「总、月、日」
+     *
+     * @param activityId 活动ID
+     * @param userId     用户ID
+     * @return 账户实体
+     */
+    ActivityAccountEntity queryActivityAccountEntity(Long activityId, String userId);
+
+    Integer queryRaffleActivityAccountPartakeCount(Long activityId, String userId);
 }

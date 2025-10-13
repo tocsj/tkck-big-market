@@ -1,9 +1,6 @@
 package com.tkck.allinone.api;
 
-import com.tkck.allinone.api.DTO.RaffleAwardListRequestDTO;
-import com.tkck.allinone.api.DTO.RaffleAwardListResponseDTO;
-import com.tkck.allinone.api.DTO.RaffleStrategyRequestDTO;
-import com.tkck.allinone.api.DTO.RaffleStrategyResponseDTO;
+import com.tkck.allinone.api.DTO.*;
 import com.tkck.allinone.types.model.Response;
 
 import java.util.List;
@@ -39,5 +36,7 @@ public interface IRaffleStrategyService {
      * @return 抽奖结果
      */
     Response<RaffleStrategyResponseDTO> randomRaffle(RaffleStrategyRequestDTO requestDTO);
+
+    Response<List<RaffleStrategyRuleWeightResponseDTO>> queryRaffleStrategyRuleWeight(RaffleStrategyRuleWeightRequestDTO request);
 
 }

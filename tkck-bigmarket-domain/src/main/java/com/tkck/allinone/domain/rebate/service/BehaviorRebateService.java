@@ -19,7 +19,7 @@ import java.util.Collections;
 import java.util.List;
 
 @Service
-public class BehaviorRebateService implements IBehaviorRebateService{
+public class BehaviorRebateService implements IBehaviorRebateService {
     @Resource
     private IBehaviorRebateRepository behaviorRebateRepository;
     @Resource
@@ -29,15 +29,15 @@ public class BehaviorRebateService implements IBehaviorRebateService{
     public List<String> createOrder(BehaviorEntity behaviorEntity) {
         //1.查询行为
         List<DailyBehaviorRebateVO> dailyBehaviorRebates = behaviorRebateRepository.queryDailyBehaviorRebateConfig(behaviorEntity.getBehaviorTypeVO().getCode());
-        if(null==dailyBehaviorRebates||dailyBehaviorRebates.isEmpty()) return new ArrayList<>();
+        if (null == dailyBehaviorRebates || dailyBehaviorRebates.isEmpty()) return new ArrayList<>();
 
         //2.构建聚合
         List<String> orderIds = new ArrayList<>();
         List<BehaviorRebateAggregate> behaviorRebateAggregates = new ArrayList<>();
-        for(DailyBehaviorRebateVO dailyBehaviorRebateVO:dailyBehaviorRebates){
+        for (DailyBehaviorRebateVO dailyBehaviorRebateVO : dailyBehaviorRebates) {
             String bizId = behaviorEntity.getUserId() + Constants.UNDERLINE + dailyBehaviorRebateVO.getRebateType() + Constants.UNDERLINE + behaviorEntity.getOutBusinessNo();
 
-            BehaviorRebateOrderEntity behaviorRebateOrderEntity=BehaviorRebateOrderEntity.builder()
+            BehaviorRebateOrderEntity behaviorRebateOrderEntity = BehaviorRebateOrderEntity.builder()
                     .userId(behaviorEntity.getUserId())
                     .orderId(RandomStringUtils.randomNumeric(12))
                     .behaviorType(dailyBehaviorRebateVO.getBehaviorType())
@@ -45,6 +45,7 @@ public class BehaviorRebateService implements IBehaviorRebateService{
                     .rebateType(dailyBehaviorRebateVO.getRebateType())
                     .rebateConfig(dailyBehaviorRebateVO.getRebateConfig())
                     .bizId(bizId)
+                    .outBusinessNo(behaviorEntity.getOutBusinessNo())
                     .build();
 
             orderIds.add(behaviorRebateOrderEntity.getOrderId());
@@ -81,5 +82,10 @@ public class BehaviorRebateService implements IBehaviorRebateService{
 
         // 4. 返回订单ID集合
         return orderIds;
+    }
+
+    @Override
+    public List<BehaviorRebateOrderEntity> queryOrderByOutBusinessNo(String userId, String outBusinessNo) {
+        return behaviorRebateRepository.queryOrderByOutBusinessNo(userId, outBusinessNo);
     }
 }

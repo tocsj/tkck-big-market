@@ -22,7 +22,7 @@ public class RuleWeightLogicChain extends AbstractLogicChain {
     @Resource
     private IStrategyDispatch strategyDispatch;
 
-    private Long userScore=1000L;
+
     @Override
     public DefaultChainFactory.StrategyAwardVO logic(String userId, Long strategyId) {
         log.info("抽奖责任链-权重开始 userId: {} strategyId: {} ruleModel: {}", userId, strategyId, ruleModel());
@@ -30,12 +30,16 @@ public class RuleWeightLogicChain extends AbstractLogicChain {
 
         String ruleValue = repository.queryStrategyRuleValue(strategyId, ruleModel());
         Map<Long, String> ruleValueMap = getAnalyticalValue(ruleValue);
-        List<Long> ruleValueKeys = new ArrayList<>(ruleValueMap.keySet());
-        Collections.sort(ruleValueKeys);
-        Long nextValue = ruleValueKeys.stream()
-                .filter(Key -> userScore >= Key)
+        List<Long> analyticalSortedKeys = new ArrayList<>(ruleValueMap.keySet());
+        Collections.sort(analyticalSortedKeys);
+
+        Integer userScore = repository.queryActivityAccountTotalUseCount(userId, strategyId);
+        Long nextValue = analyticalSortedKeys.stream()
+                .sorted(Comparator.reverseOrder())
+                .filter(analyticalSortedKeyValue -> userScore >= analyticalSortedKeyValue)
                 .findFirst()
                 .orElse(null);
+
         if(nextValue==null){
             log.info("抽奖责任链-权重放行 userId: {} strategyId: {} ruleModel: {}", userId, strategyId, ruleModel());
             return next().logic(userId, strategyId);

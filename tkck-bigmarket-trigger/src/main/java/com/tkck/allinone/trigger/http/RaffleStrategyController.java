@@ -1,15 +1,13 @@
 package com.tkck.allinone.trigger.http;
 
 import com.alibaba.fastjson.JSON;
-import com.tkck.allinone.api.DTO.RaffleAwardListRequestDTO;
-import com.tkck.allinone.api.DTO.RaffleAwardListResponseDTO;
-import com.tkck.allinone.api.DTO.RaffleStrategyRequestDTO;
-import com.tkck.allinone.api.DTO.RaffleStrategyResponseDTO;
+import com.tkck.allinone.api.DTO.*;
 import com.tkck.allinone.api.IRaffleStrategyService;
 import com.tkck.allinone.domain.activity.service.IRaffleActivityAccountQuotaService;
 import com.tkck.allinone.domain.strategy.model.entity.RaffleAwardEntity;
 import com.tkck.allinone.domain.strategy.model.entity.RaffleFactorEntity;
 import com.tkck.allinone.domain.strategy.model.entity.StrategyAwardEntity;
+import com.tkck.allinone.domain.strategy.model.vo.RuleWeightVO;
 import com.tkck.allinone.domain.strategy.service.IRaffleAward;
 import com.tkck.allinone.domain.strategy.service.IRaffleRule;
 import com.tkck.allinone.domain.strategy.service.IRaffleStrategy;
@@ -85,25 +83,25 @@ public class RaffleStrategyController implements IRaffleStrategyService {
     public Response<List<RaffleAwardListResponseDTO>> queryRaffleAwardList(@RequestBody RaffleAwardListRequestDTO request) {
         try {
             //1.校验数据
-            if(StringUtils.isBlank(request.getUserId())||null==request.getActivityId()){
+            if (StringUtils.isBlank(request.getUserId()) || null == request.getActivityId()) {
                 throw new AppException(ResponseCode.ILLEGAL_PARAMETER.getCode(), ResponseCode.ILLEGAL_PARAMETER.getInfo());
             }
             //2.查询奖品列表
             List<StrategyAwardEntity> strategyAwardEntities = raffleAward.queryRaffleStrategyAwardListByActivityId(request.getActivityId());
             //3.获得规则配置
             String[] treeIds = strategyAwardEntities.stream()
-                              .map(StrategyAwardEntity::getRuleModels)
-                              .filter(ruleModel->ruleModel!=null&&!ruleModel.isEmpty())
-                              .toArray(String[]::new);
+                    .map(StrategyAwardEntity::getRuleModels)
+                    .filter(ruleModel -> ruleModel != null && !ruleModel.isEmpty())
+                    .toArray(String[]::new);
             // 4. 查询规则配置 - 获取奖品的解锁限制，抽奖N次后解锁
             Map<String, Integer> ruleLockCountMap = raffleRule.queryAwardRuleLockCount(treeIds);
             //5.查询用户当天抽奖次数
-            Integer dayPartakeCount=raffleActivityAccountQuotaService.queryRaffleActivityAccountDayPartakeCount(request.getActivityId(),request.getUserId());
+            Integer dayPartakeCount = raffleActivityAccountQuotaService.queryRaffleActivityAccountDayPartakeCount(request.getActivityId(), request.getUserId());
 
 
             //6.封装结果
             log.info("查询抽奖奖品列表配开始 strategyId：{}", request.getStrategyId());
-        List<RaffleAwardListResponseDTO> raffleAwardListResponseDTOS = new ArrayList<>(strategyAwardEntities.size());
+            List<RaffleAwardListResponseDTO> raffleAwardListResponseDTOS = new ArrayList<>(strategyAwardEntities.size());
             for (StrategyAwardEntity strategyAwardEntity : strategyAwardEntities) {
                 Integer awardRuleLockCount = ruleLockCountMap.get(strategyAwardEntity.getRuleModels());
                 raffleAwardListResponseDTOS.add(RaffleAwardListResponseDTO.builder()
@@ -125,10 +123,10 @@ public class RaffleStrategyController implements IRaffleStrategyService {
             log.info("查询抽奖奖品列表配置完成 userId:{} activityId：{} response: {}", request.getUserId(), request.getActivityId(), JSON.toJSONString(response));
             // 返回结果
             return response;
-        }catch( Exception e){
+        } catch (Exception e) {
             log.error("查询抽奖奖品列表配置失败 userId:{} activityId：{}", request.getUserId(), request.getActivityId(), e);
 
-            return  Response.<List<RaffleAwardListResponseDTO>>builder()
+            return Response.<List<RaffleAwardListResponseDTO>>builder()
                     .code(ResponseCode.UN_ERROR.getCode())
                     .info(ResponseCode.UN_ERROR.getInfo())
                     .build();
@@ -136,6 +134,7 @@ public class RaffleStrategyController implements IRaffleStrategyService {
 
 
     }
+
 
     /**
      * 随机抽奖接口
@@ -178,6 +177,56 @@ public class RaffleStrategyController implements IRaffleStrategyService {
                     .info(ResponseCode.UN_ERROR.getInfo())
                     .build();
         }
+    }
+
+    @Override
+    public Response<List<RaffleStrategyRuleWeightResponseDTO>> queryRaffleStrategyRuleWeight(RaffleStrategyRuleWeightRequestDTO request) {
+        try {
+            log.info("查询抽奖策略权重开始 userId:{} activityId：{}", request.getUserId(), request.getActivityId());
+            //1.参数校验
+            if (StringUtils.isEmpty(request.getUserId()) || request.getActivityId() == null) {
+                throw new AppException(ResponseCode.ILLEGAL_PARAMETER.getCode(), ResponseCode.ILLEGAL_PARAMETER.getInfo());
+            }
+            // 2. 查询用户抽奖总次数
+            Integer userActivityAccountTotalUseCount = raffleActivityAccountQuotaService.queryRaffleActivityAccountPartakeCount(request.getActivityId(), request.getUserId());
+            // 3. 查询用户抽奖策略权重
+            List<RaffleStrategyRuleWeightResponseDTO> raffleStrategyRuleWeightList = new ArrayList<>();
+            List<RuleWeightVO> ruleWeightVOList = raffleRule.queryAwardRuleWeightByActivityId(request.getActivityId());
+            for (RuleWeightVO ruleWeightVO : ruleWeightVOList) {
+                // 转换对象
+                List<RaffleStrategyRuleWeightResponseDTO.StrategyAward> strategyAwards = new ArrayList<>();
+                List<RuleWeightVO.Award> awardList = ruleWeightVO.getAwardList();
+                for (RuleWeightVO.Award award : awardList) {
+                    RaffleStrategyRuleWeightResponseDTO.StrategyAward strategyAward = new RaffleStrategyRuleWeightResponseDTO.StrategyAward();
+                    strategyAward.setAwardId(award.getAwardId());
+                    strategyAward.setAwardTitle(award.getAwardTitle());
+                    strategyAwards.add(strategyAward);
+                }
+                // 封装对象
+                RaffleStrategyRuleWeightResponseDTO raffleStrategyRuleWeightResponseDTO = new RaffleStrategyRuleWeightResponseDTO();
+                raffleStrategyRuleWeightResponseDTO.setRuleWeightCount(ruleWeightVO.getWeight());
+                raffleStrategyRuleWeightResponseDTO.setStrategyAwards(strategyAwards);
+                raffleStrategyRuleWeightResponseDTO.setUserActivityAccountTotalUseCount(userActivityAccountTotalUseCount);
+
+                raffleStrategyRuleWeightList.add(raffleStrategyRuleWeightResponseDTO);
+            }
+            Response<List<RaffleStrategyRuleWeightResponseDTO>> response = Response.<List<RaffleStrategyRuleWeightResponseDTO>>builder()
+                    .code(ResponseCode.SUCCESS.getCode())
+                    .info(ResponseCode.SUCCESS.getInfo())
+                    .data(raffleStrategyRuleWeightList)
+                    .build();
+            log.info("查询抽奖策略权重规则配置完成 userId:{} activityId：{} response: {}", request.getUserId(), request.getActivityId(), JSON.toJSONString(response));
+            return response;
+
+
+        } catch (Exception e) {
+            log.error("查询抽奖策略权重失败 userId:{} activityId：{}", request.getUserId(), request.getActivityId(), e);
+            return Response.<List<RaffleStrategyRuleWeightResponseDTO>>builder()
+                    .code(ResponseCode.UN_ERROR.getCode())
+                    .info(ResponseCode.UN_ERROR.getInfo())
+                    .build();
+        }
+
     }
 
 }

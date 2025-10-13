@@ -2,6 +2,7 @@ package com.tkck.allinone.domain.strategy.service.raffle;
 
 import com.tkck.allinone.domain.strategy.model.entity.StrategyAwardEntity;
 import com.tkck.allinone.domain.strategy.model.vo.RuleTreeVO;
+import com.tkck.allinone.domain.strategy.model.vo.RuleWeightVO;
 import com.tkck.allinone.domain.strategy.model.vo.StrategyAwardRuleModelVO;
 import com.tkck.allinone.domain.strategy.model.vo.StrategyAwardStockKeyVO;
 import com.tkck.allinone.domain.strategy.repository.IStrategyRepository;
@@ -82,5 +83,15 @@ public class DefaultRaffleStrategy extends AbstractRaffleStrategy implements IRa
     @Override
     public Map<String, Integer> queryAwardRuleLockCount(String[] treeIds) {
         return repository.queryAwardRuleLockCount(treeIds);
+    }
+
+    @Override
+    public List<RuleWeightVO> queryAwardRuleWeightByActivityId(Long activityId) {
+        Long strategyId = repository.queryStrategyIdByActivityId(activityId);
+        return queryAwardRuleWeight(strategyId);
+    }
+
+    private List<RuleWeightVO> queryAwardRuleWeight(Long strategyId) {
+        return repository.queryStrategyRuleWeight(strategyId);
     }
 }

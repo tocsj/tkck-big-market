@@ -4,6 +4,8 @@ package com.tkck.allinone.test.trigger;
 import com.alibaba.fastjson.JSON;
 import com.tkck.allinone.api.DTO.ActivityDrawRequestDTO;
 import com.tkck.allinone.api.DTO.ActivityDrawResponseDTO;
+import com.tkck.allinone.api.DTO.UserActivityAccountRequestDTO;
+import com.tkck.allinone.api.DTO.UserActivityAccountResponseDTO;
 import com.tkck.allinone.api.IRaffleActivityService;
 import com.tkck.allinone.types.model.Response;
 import lombok.extern.slf4j.Slf4j;
@@ -35,10 +37,37 @@ public class RaffleActivityControllerTest {
 
     @Test
     public void test_draw() {
-        ActivityDrawRequestDTO request = new ActivityDrawRequestDTO();
+        for (int i = 0; i < 1; i++) {
+            ActivityDrawRequestDTO request = new ActivityDrawRequestDTO();
+            request.setActivityId(100301L);
+            request.setUserId("xiaofuge");
+            Response<ActivityDrawResponseDTO> response = raffleActivityService.draw(request);
+
+            log.info("请求参数：{}", JSON.toJSONString(request));
+            log.info("测试结果：{}", JSON.toJSONString(response));
+        }
+    }
+
+    @Test
+    public void test_calendarSignRebate() {
+        Response<Boolean> response = raffleActivityService.calendarSignRebate("xiaofuge");
+        log.info("测试结果：{}", JSON.toJSONString(response));
+    }
+
+    @Test
+    public void test_isCalendarSignRebate() {
+        Response<Boolean> response = raffleActivityService.isCalendarSignRebate("xiaofuge");
+        log.info("测试结果：{}", JSON.toJSONString(response));
+    }
+
+    @Test
+    public void test_queryUserActivityAccount() {
+        UserActivityAccountRequestDTO request = new UserActivityAccountRequestDTO();
         request.setActivityId(100301L);
         request.setUserId("xiaofuge");
-        Response<ActivityDrawResponseDTO> response = raffleActivityService.draw(request);
+
+        // 查询数据
+        Response<UserActivityAccountResponseDTO> response = raffleActivityService.queryUserActivityAccount(request);
 
         log.info("请求参数：{}", JSON.toJSONString(request));
         log.info("测试结果：{}", JSON.toJSONString(response));

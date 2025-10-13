@@ -3,14 +3,19 @@ package com.tkck.allinone.trigger.http;
 import com.alibaba.fastjson.JSON;
 import com.tkck.allinone.api.DTO.ActivityDrawRequestDTO;
 import com.tkck.allinone.api.DTO.ActivityDrawResponseDTO;
+import com.tkck.allinone.api.DTO.UserActivityAccountRequestDTO;
+import com.tkck.allinone.api.DTO.UserActivityAccountResponseDTO;
 import com.tkck.allinone.api.IRaffleActivityService;
+import com.tkck.allinone.domain.activity.model.entity.ActivityAccountEntity;
 import com.tkck.allinone.domain.activity.model.entity.UserRaffleOrderEntity;
+import com.tkck.allinone.domain.activity.service.IRaffleActivityAccountQuotaService;
 import com.tkck.allinone.domain.activity.service.IRaffleActivityPartakeService;
 import com.tkck.allinone.domain.activity.service.armory.IActivityArmory;
 import com.tkck.allinone.domain.award.model.entity.UserAwardRecordEntity;
 import com.tkck.allinone.domain.award.model.valobj.AwardStateVO;
 import com.tkck.allinone.domain.award.service.IAwardService;
 import com.tkck.allinone.domain.rebate.model.entity.BehaviorEntity;
+import com.tkck.allinone.domain.rebate.model.entity.BehaviorRebateOrderEntity;
 import com.tkck.allinone.domain.rebate.model.valobj.BehaviorTypeVO;
 import com.tkck.allinone.domain.rebate.service.BehaviorRebateService;
 import com.tkck.allinone.domain.strategy.model.entity.RaffleAwardEntity;
@@ -42,6 +47,8 @@ public class RaffleActivityController implements IRaffleActivityService {
     @Resource
     private IRaffleActivityPartakeService raffleActivityPartakeService;
     @Resource
+    private IRaffleActivityAccountQuotaService raffleActivityAccountQuotaService;
+    @Resource
     private IRaffleStrategy raffleStrategy;
     @Resource
     private IAwardService awardService;
@@ -58,14 +65,14 @@ public class RaffleActivityController implements IRaffleActivityService {
      * <p>
      * 接口：<a href="http://localhost:8091/api/v1/raffle/activity/armory">/api/v1/raffle/activity/armory</a>
      * 入参：{"activityId":100001,"userId":"xiaofuge"}
-     *
+     * <p>
      * curl --request GET \
-     *   --url 'http://localhost:8091/api/v1/raffle/activity/armory?activityId=100301'
+     * --url 'http://localhost:8091/api/v1/raffle/activity/armory?activityId=100301'
      */
     @RequestMapping(value = "armory", method = RequestMethod.GET)
     @Override
     public Response<Boolean> armory(@RequestParam Long activityId) {
-        try{
+        try {
             log.info("活动装配，数据预热，开始 activityId:{}", activityId);
             // 1. 活动装配
             activityArmory.assembleActivitySkuByActivityId(activityId);
@@ -80,7 +87,7 @@ public class RaffleActivityController implements IRaffleActivityService {
 
             log.info("活动装配，数据预热，完成 activityId:{}", activityId);
             return response;
-        }catch (Exception e){
+        } catch (Exception e) {
             log.error("活动装配，数据预热，失败 activityId:{}", activityId, e);
             return Response.<Boolean>builder()
                     .code(ResponseCode.UN_ERROR.getCode())
@@ -98,18 +105,18 @@ public class RaffleActivityController implements IRaffleActivityService {
      * <p>
      * 接口：<a href="http://localhost:8091/api/v1/raffle/activity/draw">/api/v1/raffle/activity/draw</a>
      * 入参：{"activityId":100001,"userId":"xiaofuge"}
-     *
+     * <p>
      * curl --request POST \
-     *   --url http://localhost:8091/api/v1/raffle/activity/draw \
-     *   --header 'content-type: application/json' \
-     *   --data '{
-     *     "userId":"xiaofuge",
-     *     "activityId": 100301
+     * --url http://localhost:8091/api/v1/raffle/activity/draw \
+     * --header 'content-type: application/json' \
+     * --data '{
+     * "userId":"xiaofuge",
+     * "activityId": 100301
      * }'
      */
     @Override
     @RequestMapping(value = "draw", method = RequestMethod.POST)
-    public Response<ActivityDrawResponseDTO> draw(@RequestBody  ActivityDrawRequestDTO request) {
+    public Response<ActivityDrawResponseDTO> draw(@RequestBody ActivityDrawRequestDTO request) {
         try {
             //1.验证参数
             if (StringUtils.isBlank(request.getUserId()) || null == request.getActivityId()) {
@@ -206,6 +213,64 @@ public class RaffleActivityController implements IRaffleActivityService {
                     .code(ResponseCode.UN_ERROR.getCode())
                     .info(ResponseCode.UN_ERROR.getInfo())
                     .data(false)
+                    .build();
+        }
+    }
+
+    @Override
+    @RequestMapping(value = "is_calendar_sign_rebate", method = RequestMethod.POST)
+    public Response<Boolean> isCalendarSignRebate(String userId) {
+        try {
+            log.info("查询用户是否完成日历签到返利开始 userId:{}", userId);
+            String outBusinessNo = dateFormatDay.format(new Date());
+            List<BehaviorRebateOrderEntity> orderEntities = behaviorRebateService.queryOrderByOutBusinessNo(userId, outBusinessNo);
+            return Response.<Boolean>builder()
+                    .code(ResponseCode.SUCCESS.getCode())
+                    .info(ResponseCode.SUCCESS.getInfo())
+                    .data(!orderEntities.isEmpty())
+                    .build();
+
+        } catch (Exception e) {
+            log.info("查询用户是否完成日历签到返利失败 userId:{}", userId,e);
+            return Response.<Boolean>builder()
+                    .code(ResponseCode.UN_ERROR.getCode())
+                    .info(ResponseCode.UN_ERROR.getInfo())
+                    .data(false)
+                    .build();
+        }
+
+    }
+
+    @Override
+    @RequestMapping(value = "query_user_activity_account", method = RequestMethod.POST)
+    public Response<UserActivityAccountResponseDTO> queryUserActivityAccount(UserActivityAccountRequestDTO request) {
+        try {
+            log.info("查询用户活动账户开始 userId:{} activityId:{}", request.getUserId(), request.getActivityId());
+            // 1. 参数校验
+            if (StringUtils.isBlank(request.getUserId()) || null == request.getActivityId()) {
+                throw new AppException(ResponseCode.ILLEGAL_PARAMETER.getCode(), ResponseCode.ILLEGAL_PARAMETER.getInfo());
+            }
+            ActivityAccountEntity activityAccountEntity = raffleActivityAccountQuotaService.queryActivityAccountEntity(request.getActivityId(), request.getUserId());
+            UserActivityAccountResponseDTO userActivityAccountResponseDTO = UserActivityAccountResponseDTO.builder()
+                    .totalCount(activityAccountEntity.getTotalCount())
+                    .totalCountSurplus(activityAccountEntity.getTotalCountSurplus())
+                    .dayCount(activityAccountEntity.getDayCount())
+                    .dayCountSurplus(activityAccountEntity.getDayCountSurplus())
+                    .monthCount(activityAccountEntity.getMonthCount())
+                    .monthCountSurplus(activityAccountEntity.getMonthCountSurplus())
+                    .build();
+            return Response.<UserActivityAccountResponseDTO>builder()
+                    .code(ResponseCode.SUCCESS.getCode())
+                    .info(ResponseCode.SUCCESS.getInfo())
+                    .data(userActivityAccountResponseDTO)
+                    .build();
+
+        } catch (Exception e) {
+
+            log.error("查询用户活动账户失败 userId:{} activityId:{}", request.getUserId(), request.getActivityId(), e);
+            return Response.<UserActivityAccountResponseDTO>builder()
+                    .code(ResponseCode.UN_ERROR.getCode())
+                    .info(ResponseCode.UN_ERROR.getInfo())
                     .build();
         }
     }
