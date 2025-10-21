@@ -180,7 +180,8 @@ public class RaffleStrategyController implements IRaffleStrategyService {
     }
 
     @Override
-    public Response<List<RaffleStrategyRuleWeightResponseDTO>> queryRaffleStrategyRuleWeight(RaffleStrategyRuleWeightRequestDTO request) {
+    @RequestMapping(value = "query_raffle_strategy_rule_weight", method = RequestMethod.POST)
+    public Response<List<RaffleStrategyRuleWeightResponseDTO>> queryRaffleStrategyRuleWeight(@RequestBody  RaffleStrategyRuleWeightRequestDTO request) {
         try {
             log.info("查询抽奖策略权重开始 userId:{} activityId：{}", request.getUserId(), request.getActivityId());
             //1.参数校验

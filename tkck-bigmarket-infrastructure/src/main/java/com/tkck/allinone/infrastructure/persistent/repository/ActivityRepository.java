@@ -67,6 +67,8 @@ public class ActivityRepository implements IActivityRepository {
     private IUserRaffleOrderDao userRaffleOrderDao;
 
 
+    @Resource
+    private IUserDao userDao;
     @Override
     public ActivitySkuEntity queryActivitySku(Long sku) {
         RaffleActivitySku raffleActivitySku = raffleActivitySkuDao.queryActivitySku(sku);
@@ -545,5 +547,14 @@ public class ActivityRepository implements IActivityRepository {
         return result.getTotalCount()-result.getTotalCountSurplus();
     }
 
+    @Override
+    public UserEntity queryUserById(String userId) {
+        User user=userDao.queryUserById(userId);
+        if(null==user) return null;
+        return UserEntity.builder()
+                .userName(user.getUserName())
+                .password(user.getPassword())
+                .build();
+    }
 
 }
