@@ -1,0 +1,97 @@
+package com.tkck.allinone.infrastructure.persistent.repository;
+
+import cn.bugstack.middleware.db.router.strategy.IDBRouterStrategy;
+import com.tkck.allinone.domain.credit.model.aggregate.TradeAggregate;
+import com.tkck.allinone.domain.credit.model.entity.CreditAccountEntity;
+import com.tkck.allinone.domain.credit.model.entity.CreditOrderEntity;
+import com.tkck.allinone.domain.credit.repository.ICreditRepository;
+import com.tkck.allinone.infrastructure.persistent.dao.IUserCreditAccountDao;
+import com.tkck.allinone.infrastructure.persistent.dao.IUserCreditOrderDao;
+import com.tkck.allinone.infrastructure.persistent.po.UserCreditAccount;
+import com.tkck.allinone.infrastructure.persistent.po.UserCreditOrder;
+import com.tkck.allinone.infrastructure.persistent.redis.IRedisService;
+import com.tkck.allinone.infrastructure.persistent.redis.RedissonService;
+import com.tkck.allinone.types.common.Constants;
+import lombok.extern.slf4j.Slf4j;
+import org.redisson.api.RLock;
+import org.springframework.dao.DuplicateKeyException;
+import org.springframework.stereotype.Repository;
+import org.springframework.transaction.support.TransactionTemplate;
+
+import javax.annotation.Resource;
+import java.util.concurrent.TimeUnit;
+
+@Repository
+@Slf4j
+public class CreditRepository implements ICreditRepository {
+
+    @Resource
+    private IRedisService redisService;
+    @Resource
+    private IUserCreditOrderDao userCreditOrderDao;
+    @Resource
+    private IUserCreditAccountDao userCreditAccountDao;
+    @Resource
+    private IDBRouterStrategy dbRouter;
+    @Resource
+    private TransactionTemplate transactionTemplate;
+    @Override
+    public void saveUserCreditTradeOrder(TradeAggregate tradeAggregate) {
+        CreditOrderEntity creditOrderEntity = tradeAggregate.getCreditOrderEntity();
+        CreditAccountEntity creditAccountEntity = tradeAggregate.getCreditAccountEntity();
+        String userId = tradeAggregate.getUserId();
+
+        //实体转po
+        UserCreditOrder userCreditOrder = UserCreditOrder.builder()
+                .userId(userId)
+                .orderId(creditOrderEntity.getOrderId())
+                .tradeName(creditOrderEntity.getTradeName().getName())
+                .tradeType(creditOrderEntity.getTradeType().getCode())
+                .tradeAmount(creditOrderEntity.getTradeAmount())
+                .outBusinessNo(creditOrderEntity.getOutBusinessNo())
+                .build();
+
+        // 积分账户
+        UserCreditAccount userCreditAccountReq = new UserCreditAccount();
+        userCreditAccountReq.setUserId(userId);
+        userCreditAccountReq.setTotalAmount(creditAccountEntity.getAdjustAmount());
+        // 知识；仓储往上有业务语义，仓储往下到 dao 操作是没有业务语义的。所以不用在乎这块使用的字段名称，直接用持久化对象即可。
+        userCreditAccountReq.setAvailableAmount(creditAccountEntity.getAdjustAmount());
+        //解决account状态
+        userCreditAccountReq.setAccountStatus("open");
+
+        RLock lock = redisService.getLock(Constants.RedisKey.USER_CREDIT_ACCOUNT_LOCK + userId + Constants.UNDERLINE + creditOrderEntity.getOutBusinessNo());
+        try {
+            lock.lock(3, TimeUnit.SECONDS);
+            dbRouter.doRouter(userId);
+
+            //编程式事务
+            transactionTemplate.execute(status -> {
+                try{
+                    //积分账户
+                    UserCreditAccount userCreditAccount = userCreditAccountDao.queryUserCreditAccount(userCreditAccountReq);
+                    if(null == userCreditAccount){
+                        userCreditAccountDao.insert(userCreditAccountReq);
+                    }else{
+                        userCreditAccountDao.updateAddAmount(userCreditAccountReq);
+                    }
+
+                    //保存账户订单
+                    userCreditOrderDao.insert(userCreditOrder);
+
+
+                }catch (DuplicateKeyException e) {
+                    status.setRollbackOnly();
+                    log.error("调整账户积分额度异常，唯一索引冲突 userId:{} orderId:{}", userId, creditOrderEntity.getOrderId(), e);
+                }catch (Exception e){
+                    status.setRollbackOnly();
+                    log.error("调整账户积分额度失败 userId:{} orderId:{}", userId, creditOrderEntity.getOrderId(), e);
+                }
+                return 1;
+            });
+        }finally {
+            lock.unlock();
+            dbRouter.clear();
+        }
+    }
+}
