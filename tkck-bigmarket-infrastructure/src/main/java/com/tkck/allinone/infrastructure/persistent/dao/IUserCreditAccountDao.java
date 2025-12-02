@@ -18,4 +18,5 @@ public interface IUserCreditAccountDao {
 
     UserCreditAccount selectByUserId(Long userId);
 
+    UserCreditAccount queryUserCreditAccount(UserCreditAccount userCreditAccountReq);
 }

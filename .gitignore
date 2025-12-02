@@ -38,6 +38,7 @@ build/
 ### Mac OS ###
 .DS_Store
 /data/log/log_info.log
+/tkck-bigmarket-app/data/log/*
 /tkck-bigmarket-app/data/log/log-info-2025-09-15.0.log
 /tkck-bigmarket-app/data/log/log-info-2025-09-16.0.log
 /tkck-bigmarket-app/data/log/log-info-2025-09-18.0.log
@@ -56,3 +57,10 @@ build/
 /data/log/log-info-2025-10-09.0.log
 /tkck-bigmarket-app/data/log/log-info-2025-10-09.0.log
 /tkck-bigmarket-app/data/log/log-info-2025-10-10.0.log
+/data/log/log-error-2025-10-14.0.log
+/data/log/log-info-2025-10-10.0.log
+/data/log/log-info-2025-10-13.0.log
+/tkck-bigmarket-app/data/log/log-info-2025-10-13.0.log
+/data/log/log-info-2025-10-13.1.log
+/data/log/log-info-2025-10-14.0.log
+/data/log/log-info-2025-10-21.0.log
