@@ -19,13 +19,12 @@ public class ApiTest {
     @Resource
     private RedissonClient redissonClient;
     @Test
-    public void test() {
+    public void test() throws ClassNotFoundException, InstantiationException, IllegalAccessException {
         RMap<Object, Object> map= redissonClient.getMap("strategy_id_10001");
         map.put("1","101");
         map.put("2","102");
         map.put("3","103");
         log.info("测试完成");
-
     }
 
 }

@@ -1,6 +1,7 @@
 package com.tkck.allinone.domain.award.service;
 
 
+import com.tkck.allinone.domain.award.model.entity.DistributeAwardEntity;
 import com.tkck.allinone.domain.award.model.entity.UserAwardRecordEntity;
 
 /**
@@ -11,5 +12,8 @@ import com.tkck.allinone.domain.award.model.entity.UserAwardRecordEntity;
 public interface IAwardService {
 
     void saveUserAwardRecord(UserAwardRecordEntity userAwardRecordEntity);
+
+    void distributeAward(DistributeAwardEntity distributeAwardEntity);
+
 
 }

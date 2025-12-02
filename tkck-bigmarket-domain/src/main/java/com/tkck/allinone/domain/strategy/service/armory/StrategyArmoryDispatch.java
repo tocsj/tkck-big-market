@@ -91,7 +91,6 @@ public class StrategyArmoryDispatch implements IStrategyArmory, IStrategyDispatc
             for (int i = 0; i < awardCount; i++){
                 strategyAwardSearchTables.add(id);
             }
-
         }
         //5.乱序
         Collections.shuffle(strategyAwardSearchTables);

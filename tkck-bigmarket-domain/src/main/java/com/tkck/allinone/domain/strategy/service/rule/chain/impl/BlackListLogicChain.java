@@ -27,8 +27,10 @@ public class BlackListLogicChain extends AbstractLogicChain {
         for (String userBlackId : userBlackIds.split(Constants.SPLIT)) {
             if (userId.equals(userBlackId)) {
                 log.info("抽奖责任链-黑名单接管 userId: {} strategyId: {} ruleModel: {} awardId: {}", userId, strategyId, ruleModel(), awardId);
-                return DefaultChainFactory.StrategyAwardVO.builder().awardId(awardId)
+                return DefaultChainFactory.StrategyAwardVO.builder()
+                        .awardId(awardId)
                         .logicModel(ruleModel())
+                        .awardRuleValue("0.01,1")
                         .build();
             }
         }

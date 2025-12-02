@@ -1,6 +1,7 @@
 package com.tkck.allinone.domain.award.repository;
 
 
+import com.tkck.allinone.domain.award.model.aggregate.GiveOutPrizesAggregate;
 import com.tkck.allinone.domain.award.model.aggregate.UserAwardRecordAggregate;
 
 /**
@@ -12,4 +13,9 @@ public interface IAwardRepository {
 
     void saveUserAwardRecord(UserAwardRecordAggregate userAwardRecordAggregate);
 
+    String queryAwardConfig(Integer awardId);
+
+    void saveGiveOutPrizesAggregate(GiveOutPrizesAggregate giveOutPrizesAggregate);
+
+    String queryAwardKey(Integer awardId);
 }

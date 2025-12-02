@@ -101,6 +101,10 @@
             <groupId>com.tkck.allinone</groupId>
             <artifactId>tkck-bigmarket-infrastructure</artifactId>
         </dependency>
+        <dependency>
+            <groupId>com.tkck</groupId>
+            <artifactId>business-behavior-monitor-sdk</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
