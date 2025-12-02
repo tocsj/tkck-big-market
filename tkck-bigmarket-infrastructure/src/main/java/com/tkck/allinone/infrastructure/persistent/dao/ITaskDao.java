@@ -20,4 +20,6 @@ public interface ITaskDao {
     void updateTaskSendMessageFailed(Task task);
 
     List<Task> queryNoSendMessageTaskList();
+    @DBRouter
+    void updateTaskSendMessageFail(Task task);
 }

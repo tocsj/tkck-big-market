@@ -2,6 +2,7 @@ package com.tkck.allinone.domain.activity.service;
 
 
 import com.tkck.allinone.domain.activity.model.entity.ActivityAccountEntity;
+import com.tkck.allinone.domain.activity.model.entity.DeliveryOrderEntity;
 import com.tkck.allinone.domain.activity.model.entity.SkuRechargeEntity;
 
 /**
@@ -15,6 +16,11 @@ public interface IRaffleActivityAccountQuotaService {
 
     String createOrder(SkuRechargeEntity skuRechargeEntity);
 
+    /**
+     * 订单出货 - 积分充值
+     * @param deliveryOrderEntity 出货单实体对象
+     */
+    void updateOrder(DeliveryOrderEntity deliveryOrderEntity);
 
     Integer queryRaffleActivityAccountDayPartakeCount(Long activityId, String userId);
 

@@ -31,6 +31,13 @@
             update_time = now()
         where user_id = #{userId} and message_id = #{messageId}
     </update>
+
+    <update id="updateTaskSendMessageFail" parameterType="com.tkck.allinone.infrastructure.persistent.po.UserAwardRecord">
+        update task
+        set state = 'fail', update_time = now()
+        where user_id = #{userId} and message_id = #{messageId}
+    </update>
+
     <select id="queryNoSendMessageTaskList" resultType="com.tkck.allinone.infrastructure.persistent.po.Task">
         select user_id, topic, message_id, message
         from task

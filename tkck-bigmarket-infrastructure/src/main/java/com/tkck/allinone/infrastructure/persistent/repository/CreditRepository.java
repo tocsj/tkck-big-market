@@ -1,16 +1,20 @@
 package com.tkck.allinone.infrastructure.persistent.repository;
 
 import cn.bugstack.middleware.db.router.strategy.IDBRouterStrategy;
+import com.alibaba.fastjson.JSON;
 import com.tkck.allinone.domain.credit.model.aggregate.TradeAggregate;
 import com.tkck.allinone.domain.credit.model.entity.CreditAccountEntity;
 import com.tkck.allinone.domain.credit.model.entity.CreditOrderEntity;
+import com.tkck.allinone.domain.credit.model.entity.TaskEntity;
 import com.tkck.allinone.domain.credit.repository.ICreditRepository;
+import com.tkck.allinone.infrastructure.event.EventPublisher;
+import com.tkck.allinone.infrastructure.persistent.dao.ITaskDao;
 import com.tkck.allinone.infrastructure.persistent.dao.IUserCreditAccountDao;
 import com.tkck.allinone.infrastructure.persistent.dao.IUserCreditOrderDao;
+import com.tkck.allinone.infrastructure.persistent.po.Task;
 import com.tkck.allinone.infrastructure.persistent.po.UserCreditAccount;
 import com.tkck.allinone.infrastructure.persistent.po.UserCreditOrder;
 import com.tkck.allinone.infrastructure.persistent.redis.IRedisService;
-import com.tkck.allinone.infrastructure.persistent.redis.RedissonService;
 import com.tkck.allinone.types.common.Constants;
 import lombok.extern.slf4j.Slf4j;
 import org.redisson.api.RLock;
@@ -35,11 +39,16 @@ public class CreditRepository implements ICreditRepository {
     private IDBRouterStrategy dbRouter;
     @Resource
     private TransactionTemplate transactionTemplate;
+    @Resource
+    private EventPublisher eventPublisher;
+    @Resource
+    private ITaskDao taskDao;
     @Override
     public void saveUserCreditTradeOrder(TradeAggregate tradeAggregate) {
         CreditOrderEntity creditOrderEntity = tradeAggregate.getCreditOrderEntity();
         CreditAccountEntity creditAccountEntity = tradeAggregate.getCreditAccountEntity();
         String userId = tradeAggregate.getUserId();
+        TaskEntity taskEntity = tradeAggregate.getTaskEntity();
 
         //实体转po
         UserCreditOrder userCreditOrder = UserCreditOrder.builder()
@@ -50,6 +59,13 @@ public class CreditRepository implements ICreditRepository {
                 .tradeAmount(creditOrderEntity.getTradeAmount())
                 .outBusinessNo(creditOrderEntity.getOutBusinessNo())
                 .build();
+
+        Task task = new Task();
+        task.setUserId(taskEntity.getUserId());
+        task.setTopic(taskEntity.getTopic());
+        task.setMessageId(taskEntity.getMessageId());
+        task.setMessage(JSON.toJSONString(taskEntity.getMessage()));
+        task.setState(taskEntity.getState().getCode());
 
         // 积分账户
         UserCreditAccount userCreditAccountReq = new UserCreditAccount();
@@ -92,6 +108,16 @@ public class CreditRepository implements ICreditRepository {
         }finally {
             lock.unlock();
             dbRouter.clear();
+        }
+        try {
+            // 发送消息【在事务外执行，如果失败还有任务补偿】
+            eventPublisher.publish(task.getTopic(), task.getMessage());
+            // 更新数据库记录，task 任务表
+            taskDao.updateTaskSendMessageCompleted(task);
+            log.info("调整账户积分记录，发送MQ消息完成 userId: {} orderId:{} topic: {}", userId, creditOrderEntity.getOrderId(), task.getTopic());
+        } catch (Exception e) {
+            log.error("调整账户积分记录，发送MQ消息失败 userId: {} topic: {}", userId, task.getTopic());
+            taskDao.updateTaskSendMessageFail(task);
         }
     }
 }

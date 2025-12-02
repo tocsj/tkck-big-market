@@ -2,6 +2,7 @@ package com.tkck.allinone.infrastructure.persistent.po;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -85,5 +86,10 @@ public class RaffleActivityOrder {
      * 更新时间
      */
     private Date updateTime;
+
+    /**
+     * 支付金额【积分】
+     */
+    private BigDecimal payAmount;
 
 }

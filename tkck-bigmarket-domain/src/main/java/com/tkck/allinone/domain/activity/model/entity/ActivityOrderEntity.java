@@ -6,6 +6,7 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 /**
@@ -79,5 +80,9 @@ public class ActivityOrderEntity {
      */
     private Long sku;
 
+    /**
+     * 支付金额
+     */
+    private BigDecimal payAmount;
 
 }

@@ -7,12 +7,14 @@ import com.tkck.allinone.domain.activity.model.valobj.ActivitySkuStockKeyVO;
 import com.tkck.allinone.domain.activity.model.valobj.OrderStateVO;
 import com.tkck.allinone.domain.activity.repository.IActivityRepository;
 import com.tkck.allinone.domain.activity.service.IRaffleActivitySkuStockService;
+import com.tkck.allinone.domain.activity.service.quota.policy.ITradePolicy;
 import com.tkck.allinone.domain.activity.service.quota.rule.factory.DefaultActivityChainFactory;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.springframework.stereotype.Service;
 
 import java.util.Date;
+import java.util.Map;
 
 /**
  *
@@ -21,10 +23,10 @@ import java.util.Date;
  */
 @Slf4j
 @Service
-public class RaffleActivityAccountQuotaAccountQuotaService extends AbstractRaffleActivityAccountQuotaAccountQuota implements IRaffleActivitySkuStockService {
+public class RaffleActivityAccountQuotaService extends AbstractRaffleActivityAccountQuota implements IRaffleActivitySkuStockService {
 
-    public RaffleActivityAccountQuotaAccountQuotaService(IActivityRepository activityRepository, DefaultActivityChainFactory defaultActivityChainFactory) {
-        super(activityRepository, defaultActivityChainFactory);
+    public RaffleActivityAccountQuotaService(IActivityRepository activityRepository, DefaultActivityChainFactory defaultActivityChainFactory, Map<String, ITradePolicy> tradePolicyGroup) {
+        super(activityRepository, defaultActivityChainFactory, tradePolicyGroup);
     }
 
     @Override
@@ -42,6 +44,7 @@ public class RaffleActivityAccountQuotaAccountQuotaService extends AbstractRaffl
         activityOrderEntity.setTotalCount(activityCountEntity.getTotalCount());
         activityOrderEntity.setDayCount(activityCountEntity.getDayCount());
         activityOrderEntity.setMonthCount(activityCountEntity.getMonthCount());
+        activityOrderEntity.setPayAmount(activitySkuEntity.getProductAmount());
         activityOrderEntity.setState(OrderStateVO.completed);
         activityOrderEntity.setOutBusinessNo(skuRechargeEntity.getOutBusinessNo());
 
@@ -59,6 +62,10 @@ public class RaffleActivityAccountQuotaAccountQuotaService extends AbstractRaffl
     @Override
     protected void doSaveOrder(CreateQuotaOrderAggregate createQuotaOrderAggregate) {
         activityRepository.doSaveOrder(createQuotaOrderAggregate);
+    }
+    @Override
+    public void updateOrder(DeliveryOrderEntity deliveryOrderEntity) {
+        activityRepository.updateOrder(deliveryOrderEntity);
     }
 
 
