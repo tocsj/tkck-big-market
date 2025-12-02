@@ -41,6 +41,7 @@ public class DefaultRaffleStrategy extends AbstractRaffleStrategy implements IRa
     @Override
     public DefaultChainFactory.StrategyAwardVO raffleLogicChain(String userId, Long strategyId) {
         ILogicChain logicChain = defaultChainFactory.openLogicChain(strategyId);
+        log.info("抽奖策略-责任链 userId:{} strategyId:{}", userId, strategyId);
         return logicChain.logic(userId, strategyId);
     }
 
