@@ -19,7 +19,7 @@
         where user_id = #{userId}
     </update>
 
-    <insert id="insert" parameterType="com.tkck.allinone.infrastructure.persistent.po.UserAwardRecord">
+    <insert id="insert" parameterType="com.tkck.allinone.infrastructure.persistent.po.UserCreditAccount">
         insert into user_credit_account(
         user_id, total_amount, available_amount, account_status, create_time, update_time
         ) values (
@@ -32,7 +32,7 @@
         from user_credit_account
         where user_id = #{userId}
     </select>
-    <select id="queryUserCreditAccount" parameterType="com.tkck.allinone.infrastructure.persistent.po.UserAwardRecord" resultMap="dataMap">
+    <select id="queryUserCreditAccount" parameterType="com.tkck.allinone.infrastructure.persistent.po.UserCreditAccount" resultMap="dataMap">
         select user_id, total_amount, available_amount, account_status from user_credit_account
         where user_id = #{userId}
     </select>
