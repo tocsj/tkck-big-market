@@ -4,6 +4,7 @@ package com.tkck.allinone.domain.activity.service.quota;
 import com.alibaba.fastjson.JSON;
 import com.tkck.allinone.domain.activity.model.aggregate.CreateQuotaOrderAggregate;
 import com.tkck.allinone.domain.activity.model.entity.*;
+import com.tkck.allinone.domain.activity.model.valobj.OrderTradeTypeVO;
 import com.tkck.allinone.domain.activity.repository.IActivityRepository;
 import com.tkck.allinone.domain.activity.service.IRaffleActivityAccountQuotaService;
 import com.tkck.allinone.domain.activity.service.quota.policy.ITradePolicy;
@@ -14,6 +15,7 @@ import com.tkck.allinone.types.exception.AppException;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.StringUtils;
 
+import java.math.BigDecimal;
 import java.util.Map;
 
 /**
@@ -57,7 +59,13 @@ public abstract class AbstractRaffleActivityAccountQuota extends RaffleActivityA
 
         log.info("查询结果：{} {} {}", JSON.toJSONString(activitySkuEntity), JSON.toJSONString(activityEntity), JSON.toJSONString(activityCountEntity));
 
-
+        // 4. 账户额度 【交易属性的兑换，需要校验额度账户】
+        if (OrderTradeTypeVO.credit_pay_trade.equals(skuRechargeEntity.getOrderTradeType())){
+            BigDecimal availableAmount = activityRepository.queryUserCreditAccountAmount(userId);
+            if (availableAmount.compareTo(activitySkuEntity.getProductAmount()) < 0) {
+                throw new AppException(ResponseCode.USER_CREDIT_ACCOUNT_NO_AVAILABLE_AMOUNT.getCode(), ResponseCode.USER_CREDIT_ACCOUNT_NO_AVAILABLE_AMOUNT.getInfo());
+            }
+        }
         // 3. 活动动作规则校验
         IActionChain actionChain = defaultActivityChainFactory.openActionChain();
         actionChain.action(activitySkuEntity, activityEntity, activityCountEntity);
