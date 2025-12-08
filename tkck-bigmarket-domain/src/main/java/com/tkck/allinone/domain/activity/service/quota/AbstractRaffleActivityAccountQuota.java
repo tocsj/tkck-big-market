@@ -34,7 +34,7 @@ public abstract class AbstractRaffleActivityAccountQuota extends RaffleActivityA
 
 
 
-    public String createOrder(SkuRechargeEntity skuRechargeEntity){
+    public UnpaidActivityOrderEntity createOrder(SkuRechargeEntity skuRechargeEntity){
         //参数校验
         Long sku = skuRechargeEntity.getSku();
         String userId = skuRechargeEntity.getUserId();
@@ -43,7 +43,11 @@ public abstract class AbstractRaffleActivityAccountQuota extends RaffleActivityA
         if (null == sku || StringUtils.isBlank(userId) || StringUtils.isBlank(outBusinessNo)) {
             throw new AppException(ResponseCode.ILLEGAL_PARAMETER.getCode(), ResponseCode.ILLEGAL_PARAMETER.getInfo());
         }
-
+        //寻找未支付订单
+        UnpaidActivityOrderEntity unpaidActivityOrderEntity = activityRepository.queryUnpaidActivityOrder(skuRechargeEntity);
+        if (null != unpaidActivityOrderEntity) {
+            return unpaidActivityOrderEntity;
+        }
         // 2.1. 通过sku查询活动信息
         ActivitySkuEntity activitySkuEntity = queryActivitySku(sku);
         // 2.2. 查询活动信息
@@ -66,8 +70,14 @@ public abstract class AbstractRaffleActivityAccountQuota extends RaffleActivityA
         ITradePolicy tradePolicy = tradePolicyGroup.get(skuRechargeEntity.getOrderTradeType().getCode());
         tradePolicy.trade(createQuotaOrderAggregate);
 
-        // 6. 返回单号
-        return createQuotaOrderAggregate.getActivityOrderEntity().getOrderId();
+        // 6. 返回单号->返回未支付订单
+        return UnpaidActivityOrderEntity.builder()
+                .userId(userId)
+                .orderId(createQuotaOrderAggregate.getActivityOrderEntity().getOrderId())
+                .outBusinessNo(createQuotaOrderAggregate.getActivityOrderEntity().getOutBusinessNo())
+                .payAmount(createQuotaOrderAggregate.getActivityOrderEntity().getPayAmount())
+                .build();
+        //return createQuotaOrderAggregate.getActivityOrderEntity().getOrderId();
     }
 
     protected abstract void doSaveOrder(CreateQuotaOrderAggregate createQuotaOrderAggregate);

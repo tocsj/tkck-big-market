@@ -2,10 +2,7 @@ package com.tkck.allinone.test.trigger;
 
 
 import com.alibaba.fastjson.JSON;
-import com.tkck.allinone.api.DTO.ActivityDrawRequestDTO;
-import com.tkck.allinone.api.DTO.ActivityDrawResponseDTO;
-import com.tkck.allinone.api.DTO.UserActivityAccountRequestDTO;
-import com.tkck.allinone.api.DTO.UserActivityAccountResponseDTO;
+import com.tkck.allinone.api.DTO.*;
 import com.tkck.allinone.api.IRaffleActivityService;
 import com.tkck.allinone.types.model.Response;
 import lombok.extern.slf4j.Slf4j;
@@ -15,6 +12,8 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.junit4.SpringRunner;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
+import java.util.List;
 import java.util.concurrent.CountDownLatch;
 
 /**
@@ -74,6 +73,33 @@ public class RaffleActivityControllerTest {
 
         log.info("请求参数：{}", JSON.toJSONString(request));
         log.info("测试结果：{}", JSON.toJSONString(response));
+    }
+
+    @Test
+    public void test_querySkuProductListByActivityId() {
+        Long request = 100301L;
+        Response<List<SkuProductResponseDTO>> response = raffleActivityService.querySkuProductListByActivityId(request);
+        log.info("请求参数：{}", JSON.toJSONString(request));
+        log.info("测试结果：{}", JSON.toJSONString(response));
+    }
+
+    @Test
+    public void test_queryUserCreditAccount() {
+        String request = "user003";
+        Response<BigDecimal> response = raffleActivityService.queryUserCreditAccount(request);
+        log.info("请求参数：{}", JSON.toJSONString(request));
+        log.info("测试结果：{}", JSON.toJSONString(response));
+    }
+    @Test
+    public void test_creditPayExchangeSku() throws InterruptedException {
+        SkuProductShopCartRequestDTO request = new SkuProductShopCartRequestDTO();
+        request.setUserId("xiaofuge");
+        request.setSku(9011L);
+        Response<Boolean> response = raffleActivityService.creditPayExchangeSku(request);
+        log.info("请求参数：{}", JSON.toJSONString(request));
+        log.info("测试结果：{}", JSON.toJSONString(response));
+
+        new CountDownLatch(1).await();
     }
 
 }

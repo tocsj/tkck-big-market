@@ -42,6 +42,14 @@
         from raffle_activity_order
         where user_id = #{userId} and out_business_no = #{outBusinessNo}
     </select>
+    <select id="queryUnpaidActivityOrder"
+            resultMap="dataMap"
+            parameterType="com.tkck.allinone.infrastructure.persistent.po.RaffleActivityOrder">
+        select user_id, order_id, out_business_no, pay_amount
+        from raffle_activity_order
+        where user_id = #{userId} and state = 'wait_pay' and order_time >= NOW() - INTERVAL 1 MONTH and sku=#{sku}
+        limit 1
+    </select>
 
     <update id="updateOrderCompleted" parameterType="com.tkck.allinone.infrastructure.persistent.po.RaffleActivityOrder">
         update raffle_activity_order set state = 'completed', update_time = now()

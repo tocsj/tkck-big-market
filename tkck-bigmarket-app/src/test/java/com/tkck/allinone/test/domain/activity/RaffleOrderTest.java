@@ -1,6 +1,8 @@
 package com.tkck.allinone.test.domain.activity;
 
+import com.alibaba.fastjson.JSON;
 import com.tkck.allinone.domain.activity.model.entity.SkuRechargeEntity;
+import com.tkck.allinone.domain.activity.model.entity.UnpaidActivityOrderEntity;
 import com.tkck.allinone.domain.activity.service.IRaffleActivityAccountQuotaService;
 import com.tkck.allinone.domain.activity.service.armory.IActivityArmory;
 import com.tkck.allinone.types.exception.AppException;
@@ -37,8 +39,8 @@ public class RaffleOrderTest {
         skuRechargeEntity.setSku(9011L);
         // outBusinessNo 作为幂等仿重使用，同一个业务单号2次使用会抛出索引冲突 Duplicate entry '700091009111' for key 'uq_out_business_no' 确保唯一性。
         skuRechargeEntity.setOutBusinessNo("700091009150");
-        String orderId = raffleOrder.createOrder(skuRechargeEntity);
-        log.info("测试结果：{}", orderId);
+        UnpaidActivityOrderEntity unpaidActivityOrderEntity = raffleOrder.createOrder(skuRechargeEntity);
+        log.info("测试结果：{}", JSON.toJSONString(unpaidActivityOrderEntity));
     }
 
     /**
@@ -56,8 +58,8 @@ public class RaffleOrderTest {
                 skuRechargeEntity.setSku(9011L);
                 // outBusinessNo 作为幂等仿重使用，同一个业务单号2次使用会抛出索引冲突 Duplicate entry '700091009111' for key 'uq_out_business_no' 确保唯一性。
                 skuRechargeEntity.setOutBusinessNo(RandomStringUtils.randomNumeric(12));
-                String orderId = raffleOrder.createOrder(skuRechargeEntity);
-                log.info("测试结果：{}", orderId);
+                UnpaidActivityOrderEntity unpaidActivityOrderEntity = raffleOrder.createOrder(skuRechargeEntity);
+                log.info("测试结果：{}", JSON.toJSONString(unpaidActivityOrderEntity));
             } catch (AppException e) {
                 log.warn(e.getInfo());
             }

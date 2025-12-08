@@ -778,4 +778,45 @@ public class ActivityRepository implements IActivityRepository {
         }
     }
 
+    @Override
+    public UnpaidActivityOrderEntity queryUnpaidActivityOrder(SkuRechargeEntity skuRechargeEntity) {
+        RaffleActivityOrder raffleActivityOrderReq = new RaffleActivityOrder();
+        raffleActivityOrderReq.setUserId(skuRechargeEntity.getUserId());
+        raffleActivityOrderReq.setSku(skuRechargeEntity.getSku());
+        RaffleActivityOrder raffleActivityOrderRes = raffleActivityOrderDao.queryUnpaidActivityOrder(raffleActivityOrderReq);
+        if (null == raffleActivityOrderRes) return null;
+        return UnpaidActivityOrderEntity.builder()
+                .userId(raffleActivityOrderRes.getUserId())
+                .orderId(raffleActivityOrderRes.getOrderId())
+                .outBusinessNo(raffleActivityOrderRes.getOutBusinessNo())
+                .payAmount(raffleActivityOrderRes.getPayAmount())
+                .build();
+    }
+
+    @Override
+    public List<SkuProductEntity> querySkuProductEntityListByActivityId(Long activityId) {
+        List<RaffleActivitySku> raffleActivitySkus = raffleActivitySkuDao.queryActivitySkuListByActivityId(activityId);
+        List<SkuProductEntity> ans= new ArrayList<>(raffleActivitySkus.size());
+        for(RaffleActivitySku raffleActivitySku: raffleActivitySkus){
+            RaffleActivityCount raffleActivityCount = raffleActivityCountDao.queryRaffleActivityCountByActivityCountId(raffleActivitySku.getActivityCountId());
+            SkuProductEntity.ActivityCount activityCount = new SkuProductEntity.ActivityCount();
+            activityCount.setTotalCount(raffleActivityCount.getTotalCount());
+            activityCount.setMonthCount(raffleActivityCount.getMonthCount());
+            activityCount.setDayCount(raffleActivityCount.getDayCount());
+
+            SkuProductEntity skuProductEntity=new SkuProductEntity();
+            skuProductEntity.setSku(raffleActivitySku.getSku());
+            skuProductEntity.setActivityId(raffleActivitySku.getActivityId());
+            skuProductEntity.setActivityCountId(raffleActivitySku.getActivityCountId());
+            skuProductEntity.setStockCount(raffleActivitySku.getStockCount());
+            skuProductEntity.setStockCountSurplus(raffleActivitySku.getStockCountSurplus());
+            skuProductEntity.setProductAmount(raffleActivitySku.getProductAmount());
+            skuProductEntity.setActivityCount(activityCount);
+
+            ans.add(skuProductEntity);
+        }
+        return ans;
+
+    }
+
 }

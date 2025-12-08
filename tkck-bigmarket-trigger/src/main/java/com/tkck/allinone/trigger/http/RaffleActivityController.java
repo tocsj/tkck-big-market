@@ -1,19 +1,22 @@
 package com.tkck.allinone.trigger.http;
 
 import com.alibaba.fastjson.JSON;
-import com.tkck.allinone.api.DTO.ActivityDrawRequestDTO;
-import com.tkck.allinone.api.DTO.ActivityDrawResponseDTO;
-import com.tkck.allinone.api.DTO.UserActivityAccountRequestDTO;
-import com.tkck.allinone.api.DTO.UserActivityAccountResponseDTO;
+import com.tkck.allinone.api.DTO.*;
 import com.tkck.allinone.api.IRaffleActivityService;
-import com.tkck.allinone.domain.activity.model.entity.ActivityAccountEntity;
-import com.tkck.allinone.domain.activity.model.entity.UserRaffleOrderEntity;
+import com.tkck.allinone.domain.activity.model.entity.*;
+import com.tkck.allinone.domain.activity.model.valobj.OrderTradeTypeVO;
 import com.tkck.allinone.domain.activity.service.IRaffleActivityAccountQuotaService;
 import com.tkck.allinone.domain.activity.service.IRaffleActivityPartakeService;
+import com.tkck.allinone.domain.activity.service.IRaffleActivitySkuProductService;
 import com.tkck.allinone.domain.activity.service.armory.IActivityArmory;
 import com.tkck.allinone.domain.award.model.entity.UserAwardRecordEntity;
 import com.tkck.allinone.domain.award.model.valobj.AwardStateVO;
 import com.tkck.allinone.domain.award.service.IAwardService;
+import com.tkck.allinone.domain.credit.model.entity.CreditAccountEntity;
+import com.tkck.allinone.domain.credit.model.entity.TradeEntity;
+import com.tkck.allinone.domain.credit.model.valobj.TradeNameVO;
+import com.tkck.allinone.domain.credit.model.valobj.TradeTypeVO;
+import com.tkck.allinone.domain.credit.service.ICreditAdjustService;
 import com.tkck.allinone.domain.rebate.model.entity.BehaviorEntity;
 import com.tkck.allinone.domain.rebate.model.entity.BehaviorRebateOrderEntity;
 import com.tkck.allinone.domain.rebate.model.valobj.BehaviorTypeVO;
@@ -26,14 +29,16 @@ import com.tkck.allinone.types.enums.ResponseCode;
 import com.tkck.allinone.types.exception.AppException;
 import com.tkck.allinone.types.model.Response;
 import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
-import java.util.logging.SimpleFormatter;
 
 @Slf4j
 @RestController()
@@ -54,6 +59,12 @@ public class RaffleActivityController implements IRaffleActivityService {
     private IAwardService awardService;
     @Resource
     private BehaviorRebateService behaviorRebateService;
+
+    @Resource
+    private ICreditAdjustService creditAdjustService;
+    @Resource
+    private IRaffleActivitySkuProductService raffleActivitySkuProductService;
+
 
     private final SimpleDateFormat dateFormatDay = new SimpleDateFormat("yyyy-MM-dd");
 
@@ -274,5 +285,111 @@ public class RaffleActivityController implements IRaffleActivityService {
                     .info(ResponseCode.UN_ERROR.getInfo())
                     .build();
         }
+    }
+
+    @Override
+    public Response<List<SkuProductResponseDTO>> querySkuProductListByActivityId(Long activityId) {
+        try {
+            log.info("查询商品列表开始 activityId:{}", activityId);
+            if(null == activityId){
+                throw new AppException(ResponseCode.ILLEGAL_PARAMETER.getCode(), ResponseCode.ILLEGAL_PARAMETER.getInfo());
+            }
+            // 2. 查询商品&封装数据
+            List<SkuProductEntity> skuProductEntities = raffleActivitySkuProductService.queryRaffleActivitySkuProductList(activityId);
+            List<SkuProductResponseDTO> skuProductResponseDTOS = new ArrayList<>(skuProductEntities.size());
+            for (SkuProductEntity skuProductEntity : skuProductEntities) {
+
+                SkuProductResponseDTO.ActivityCount activityCount = new SkuProductResponseDTO.ActivityCount();
+                activityCount.setTotalCount(skuProductEntity.getActivityCount().getTotalCount());
+                activityCount.setMonthCount(skuProductEntity.getActivityCount().getMonthCount());
+                activityCount.setDayCount(skuProductEntity.getActivityCount().getDayCount());
+
+                SkuProductResponseDTO skuProductResponseDTO = new SkuProductResponseDTO();
+                skuProductResponseDTO.setSku(skuProductEntity.getSku());
+                skuProductResponseDTO.setActivityId(skuProductEntity.getActivityId());
+                skuProductResponseDTO.setActivityCountId(skuProductEntity.getActivityCountId());
+                skuProductResponseDTO.setStockCount(skuProductEntity.getStockCount());
+                skuProductResponseDTO.setStockCountSurplus(skuProductEntity.getStockCountSurplus());
+                skuProductResponseDTO.setProductAmount(skuProductEntity.getProductAmount());
+                skuProductResponseDTO.setActivityCount(activityCount);
+                skuProductResponseDTOS.add(skuProductResponseDTO);
+            }
+
+            log.info("查询sku商品集合完成 activityId:{} skuProductResponseDTOS:{}", activityId, JSON.toJSONString(skuProductResponseDTOS));
+            return Response.<List<SkuProductResponseDTO>>builder()
+                    .code(ResponseCode.SUCCESS.getCode())
+                    .info(ResponseCode.SUCCESS.getInfo())
+                    .data(skuProductResponseDTOS)
+                    .build();
+
+        }catch (Exception e){
+            log.error("查询商品列表失败 activityId:{}", activityId);
+            return Response.<List<SkuProductResponseDTO>>builder()
+                    .code(ResponseCode.UN_ERROR.getCode())
+                    .info(ResponseCode.UN_ERROR.getInfo())
+                    .build();
+        }
+    }
+
+    @Override
+    public Response<BigDecimal> queryUserCreditAccount(String userId) {
+        try {
+            log.info("查询用户积分账户开始 userId:{}", userId);
+            CreditAccountEntity creditAccountEntity = creditAdjustService.queryUserCreditAccount(userId);
+            return Response.<BigDecimal>builder()
+                    .code(ResponseCode.SUCCESS.getCode())
+                    .info(ResponseCode.SUCCESS.getInfo())
+                    .data(creditAccountEntity.getAdjustAmount())
+                    .build();
+        } catch (Exception e) {
+            log.error("查询用户积分账户失败 userId:{}", userId);
+            return Response.<BigDecimal>builder()
+                    .code(ResponseCode.UN_ERROR.getCode())
+                    .info(ResponseCode.UN_ERROR.getInfo())
+                    .build();
+        }
+    }
+
+    @RequestMapping(value = "credit_pay_exchange_sku", method = RequestMethod.POST)
+    @Override
+    public Response<Boolean> creditPayExchangeSku(SkuProductShopCartRequestDTO request) {
+        try {
+            log.info("积分兑换商品开始 userId:{} sku:{}", request.getUserId(), request.getSku());
+
+            //1.最近一笔未支付订单（可能是创建，也可能是之前未支付的）
+            UnpaidActivityOrderEntity unpaidActivityOrder = raffleActivityAccountQuotaService.createOrder(
+                    SkuRechargeEntity.builder()
+                            .userId(request.getUserId())
+                            .sku(request.getSku())
+                            .outBusinessNo(RandomStringUtils.randomNumeric(12))
+                            .orderTradeType(OrderTradeTypeVO.credit_pay_trade)
+                            .build()
+            );
+            log.info("积分兑换商品，创建订单完成 userId:{} sku:{} outBusinessNo:{}", request.getUserId(), request.getSku(), unpaidActivityOrder.getOutBusinessNo());
+
+
+            String orderId = creditAdjustService.createOrder(TradeEntity.builder()
+                    .userId(request.getUserId())
+                    .outBusinessNo(unpaidActivityOrder.getOutBusinessNo())
+                    .tradeType(TradeTypeVO.REVERSE)
+                    .tradeName(TradeNameVO.CONVERT_SKU)
+                    .amount(unpaidActivityOrder.getPayAmount().negate())
+                    .build()
+            );
+            log.info("积分兑换商品，支付订单完成  userId:{} sku:{} orderId:{}", request.getUserId(), request.getSku(), orderId);
+            return Response.<Boolean>builder()
+                    .code(ResponseCode.SUCCESS.getCode())
+                    .info(ResponseCode.SUCCESS.getInfo())
+                    .data(true)
+                    .build();
+        } catch (Exception e) {
+            log.error("积分兑换商品失败 userId:{} sku:{}", request.getUserId(), request.getSku(), e);
+            return Response.<Boolean>builder()
+                    .code(ResponseCode.UN_ERROR.getCode())
+                    .info(ResponseCode.UN_ERROR.getInfo())
+                    .data(false)
+                    .build();
+        }
+
     }
 }

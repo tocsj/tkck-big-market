@@ -1,5 +1,6 @@
 package com.tkck.allinone.domain.credit.service;
 
+import com.tkck.allinone.domain.credit.model.entity.CreditAccountEntity;
 import com.tkck.allinone.domain.credit.model.entity.TradeEntity;
 
 public interface ICreditAdjustService {
@@ -9,4 +10,6 @@ public interface ICreditAdjustService {
      * @return 单号
      */
     String createOrder(TradeEntity tradeEntity);
+
+    CreditAccountEntity queryUserCreditAccount(String userId);
 }
