@@ -3,6 +3,7 @@ package com.tkck.allinone.infrastructure.persistent.po;
 
 import lombok.Data;
 
+import java.math.BigDecimal;
 import java.util.Date;
 
 @Data
@@ -23,7 +24,7 @@ public class StrategyAward {
     /*创建时间*/
     private Date updateTime;
     /*更新时间*/
-    private Double awardRate;
+    private BigDecimal awardRate;
     /*概率*/
     private Integer sort;
     /*排序*/

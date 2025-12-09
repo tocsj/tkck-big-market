@@ -11,6 +11,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
+import java.math.BigDecimal;
 import java.security.SecureRandom;
 import java.util.*;
 
@@ -72,35 +73,35 @@ public class StrategyArmoryDispatch implements IStrategyArmory, IStrategyDispatc
 
     private void assembleLotteryStrategy(String key, List<StrategyAwardEntity> strategyAwardEntityList){
         //1.找到最小概率
-        Double v = strategyAwardEntityList.stream()
+        BigDecimal minAwardRate = strategyAwardEntityList.stream()
                 .map(StrategyAwardEntity::getAwardRate)
-                .min(Double::compareTo)
-                .orElse(0.0);
-        //2.找到概率总和
-        Optional<Double> totalAwardRate = strategyAwardEntityList.stream()
-                .map(StrategyAwardEntity::getAwardRate)
-                .reduce(Double::sum);
-        //3.用总和除以最小概率，得到总数
-        Integer rateCount = (int) (totalAwardRate.get() / v);
-        //4.填充arraylist
-        ArrayList<Integer> strategyAwardSearchTables= new ArrayList<>(rateCount);
-        for (StrategyAwardEntity s : strategyAwardEntityList) {
-            Integer id = s.getAwardId();
-            Double awardRate = s.getAwardRate();
-            Integer awardCount = (int) (awardRate/totalAwardRate.get() * rateCount);
-            for (int i = 0; i < awardCount; i++){
-                strategyAwardSearchTables.add(id);
+                .min(BigDecimal::compareTo)
+                .orElse(BigDecimal.ZERO);
+// 2. 循环计算找到概率范围值
+        BigDecimal rateRange = BigDecimal.valueOf(convert(minAwardRate.doubleValue()));
+
+        // 3. 生成策略奖品概率查找表「这里指需要在list集合中，存放上对应的奖品占位即可，占位越多等于概率越高」
+        List<Integer> strategyAwardSearchRateTables = new ArrayList<>(rateRange.intValue());
+        for (StrategyAwardEntity strategyAward : strategyAwardEntityList) {
+            Integer awardId = strategyAward.getAwardId();
+            BigDecimal awardRate = strategyAward.getAwardRate();
+            // 计算出每个概率值需要存放到查找表的数量，循环填充
+            for (int i = 0; i < rateRange.multiply(awardRate).intValue(); i++) {
+                strategyAwardSearchRateTables.add(awardId);
             }
         }
-        //5.乱序
-        Collections.shuffle(strategyAwardSearchTables);
-        //6.构建hashmap用于映射奖励
-        HashMap<Integer,Integer> shuffleStrategyAwardSearchTables= new HashMap<>(strategyAwardSearchTables.size());
-        for (int i = 0; i < strategyAwardSearchTables.size(); i++) {
-            shuffleStrategyAwardSearchTables.put(i, strategyAwardSearchTables.get(i));
+
+        // 4. 对存储的奖品进行乱序操作
+        Collections.shuffle(strategyAwardSearchRateTables);
+
+        // 5. 生成出Map集合，key值，对应的就是后续的概率值。通过概率来获得对应的奖品ID
+        HashMap<Integer, Integer> shuffleStrategyAwardSearchRateTable = new HashMap<>();
+        for (int i = 0; i < strategyAwardSearchRateTables.size(); i++) {
+            shuffleStrategyAwardSearchRateTable.put(i, strategyAwardSearchRateTables.get(i));
         }
-        //7.存储到redis
-        strategyRepository.storeStrategySearchTables(key,rateCount,shuffleStrategyAwardSearchTables);
+
+        // 6. 存放到 Redis
+        strategyRepository.storeStrategySearchTables(key, shuffleStrategyAwardSearchRateTable.size(), shuffleStrategyAwardSearchRateTable);
 
     }
 
@@ -129,6 +130,27 @@ public class StrategyArmoryDispatch implements IStrategyArmory, IStrategyDispatc
     public Boolean subtractionAwardStock(Long strategyId, Integer awardId, Date endDateTime) {
         String cacheKey = Constants.RedisKey.STRATEGY_AWARD_COUNT_KEY + strategyId + Constants.UNDERLINE + awardId;
         return strategyRepository.subtractionAwardStock(cacheKey, endDateTime);
+    }
+    private double convert(double min) {
+        if (0 == min) return 1D;
+
+        String minStr = String.valueOf(min);
+
+        // 小数点前
+        String beginVale = minStr.substring(0, minStr.indexOf("."));
+        int beginLength = 0;
+        if (Double.parseDouble(beginVale) > 0) {
+            beginLength = minStr.substring(0, minStr.indexOf(".")).length();
+        }
+
+        // 小数点后
+        String endValue = minStr.substring(minStr.indexOf(".") + 1);
+        int endLength = 0;
+        if (Double.parseDouble(endValue) > 0) {
+            endLength = minStr.substring(minStr.indexOf(".") + 1).length();
+        }
+
+        return Math.pow(10, beginLength + endLength);
     }
 
 }
