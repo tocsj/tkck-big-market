@@ -1,6 +1,8 @@
 package com.tkck.allinone.trigger.http;
 
 import com.alibaba.fastjson.JSON;
+import com.netflix.hystrix.contrib.javanica.annotation.HystrixCommand;
+import com.netflix.hystrix.contrib.javanica.annotation.HystrixProperty;
 import com.tkck.allinone.api.DTO.*;
 import com.tkck.allinone.api.IRaffleActivityService;
 import com.tkck.allinone.domain.activity.model.entity.*;
@@ -26,6 +28,7 @@ import com.tkck.allinone.domain.strategy.model.entity.RaffleFactorEntity;
 import com.tkck.allinone.domain.strategy.service.IRaffleStrategy;
 import com.tkck.allinone.domain.strategy.service.armory.IStrategyArmory;
 import com.tkck.allinone.types.annotations.DCCValue;
+import com.tkck.allinone.types.annotations.RateLimiterAccessInterceptor;
 import com.tkck.allinone.types.enums.ResponseCode;
 import com.tkck.allinone.types.exception.AppException;
 import com.tkck.allinone.types.model.Response;
@@ -132,9 +135,20 @@ public class RaffleActivityController implements IRaffleActivityService {
      * "userId":"xiaofuge",
      * "activityId": 100301
      * }'
+     * 限流配置
+     * RateLimiterAccessInterceptor
+     * key: 以用户ID作为拦截，这个用户访问次数限制
+     * fallbackMethod：失败后的回调方法，方法出入参保持一样
+     * permitsPerSecond：每秒的访问频次限制
+     * blacklistCount：超过多少次都被限制了，还访问的，扔到黑名单里24小时
      */
-    @Override
+    @RateLimiterAccessInterceptor(key = "userId", fallbackMethod = "drawRateLimiterError", permitsPerSecond = 1.0d, blacklistCount = 1)
+    @HystrixCommand(commandProperties = {
+            @HystrixProperty(name = "execution.isolation.thread.timeoutInMilliseconds", value = "150")
+    }, fallbackMethod = "drawHystrixError"
+    )
     @RequestMapping(value = "draw", method = RequestMethod.POST)
+    @Override
     public Response<ActivityDrawResponseDTO> draw(@RequestBody ActivityDrawRequestDTO request) {
         try {
             if (!"open".equals(degradeSwitch)) {
@@ -197,6 +211,21 @@ public class RaffleActivityController implements IRaffleActivityService {
                     .info(ResponseCode.UN_ERROR.getInfo())
                     .build();
         }
+    }
+    public Response<ActivityDrawResponseDTO> drawRateLimiterError(@RequestBody ActivityDrawRequestDTO request) {
+        log.info("活动抽奖限流 userId:{} activityId:{}", request.getUserId(), request.getActivityId());
+        return Response.<ActivityDrawResponseDTO>builder()
+                .code(ResponseCode.RATE_LIMITER.getCode())
+                .info(ResponseCode.RATE_LIMITER.getInfo())
+                .build();
+    }
+
+    public Response<ActivityDrawResponseDTO> drawHystrixError(@RequestBody ActivityDrawRequestDTO request) {
+        log.info("活动抽奖熔断 userId:{} activityId:{}", request.getUserId(), request.getActivityId());
+        return Response.<ActivityDrawResponseDTO>builder()
+                .code(ResponseCode.HYSTRIX.getCode())
+                .info(ResponseCode.HYSTRIX.getInfo())
+                .build();
     }
 
 
