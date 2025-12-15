@@ -2,6 +2,7 @@ package com.tkck.allinone.api.DTO;
 
 import lombok.Data;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 /**
  * @author Fuzhengwei bugstack.cn @小傅哥
@@ -9,7 +10,7 @@ import java.math.BigDecimal;
  * @create 2024-06-15 09:12
  */
 @Data
-public class SkuProductResponseDTO {
+public class SkuProductResponseDTO implements Serializable {
     /**
      * 商品sku
      */

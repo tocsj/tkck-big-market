@@ -25,12 +25,14 @@ import com.tkck.allinone.domain.strategy.model.entity.RaffleAwardEntity;
 import com.tkck.allinone.domain.strategy.model.entity.RaffleFactorEntity;
 import com.tkck.allinone.domain.strategy.service.IRaffleStrategy;
 import com.tkck.allinone.domain.strategy.service.armory.IStrategyArmory;
+import com.tkck.allinone.types.annotations.DCCValue;
 import com.tkck.allinone.types.enums.ResponseCode;
 import com.tkck.allinone.types.exception.AppException;
 import com.tkck.allinone.types.model.Response;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.RandomStringUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.dubbo.config.annotation.DubboService;
 import org.springframework.web.bind.annotation.*;
 
 import javax.annotation.Resource;
@@ -44,6 +46,7 @@ import java.util.List;
 @RestController()
 @CrossOrigin("${app.config.cross-origin}")
 @RequestMapping("/api/${app.config.api-version}/raffle/activity/")
+@DubboService(version = "1.0")
 public class RaffleActivityController implements IRaffleActivityService {
     @Resource
     private IStrategyArmory strategyArmory;
@@ -67,6 +70,11 @@ public class RaffleActivityController implements IRaffleActivityService {
 
 
     private final SimpleDateFormat dateFormatDay = new SimpleDateFormat("yyyy-MM-dd");
+
+
+    // dcc 统一配置中心动态配置降级开关
+    @DCCValue("degradeSwitch:open")
+    private String degradeSwitch;
 
     /**
      * 活动装配 - 数据预热 | 把活动配置的对应的 sku 一起装配
@@ -129,6 +137,12 @@ public class RaffleActivityController implements IRaffleActivityService {
     @RequestMapping(value = "draw", method = RequestMethod.POST)
     public Response<ActivityDrawResponseDTO> draw(@RequestBody ActivityDrawRequestDTO request) {
         try {
+            if (!"open".equals(degradeSwitch)) {
+                return Response.<ActivityDrawResponseDTO>builder()
+                        .code(ResponseCode.DEGRADE_SWITCH.getCode())
+                        .info(ResponseCode.DEGRADE_SWITCH.getInfo())
+                        .build();
+            }
             //1.验证参数
             if (StringUtils.isBlank(request.getUserId()) || null == request.getActivityId()) {
                 throw new AppException(ResponseCode.ILLEGAL_PARAMETER.getCode(), ResponseCode.ILLEGAL_PARAMETER.getInfo());

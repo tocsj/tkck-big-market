@@ -6,11 +6,13 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.io.Serializable;
+
 @Data
 @Builder
 @AllArgsConstructor
 @NoArgsConstructor
-public class ActivityDrawRequestDTO {
+public class ActivityDrawRequestDTO implements Serializable {
     private String userId;
     private Long activityId;
 }
